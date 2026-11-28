@@ -1,0 +1,520 @@
+{
+ "name": "Honda S2000",
+ "summary": "AP1, 1999 to 2003. F20C, 1997 cc twin-cam inline four, 240 hp at 8,300 rpm.",
+ "layout": "Inline four",
+ "notes": [
+  "From Honda's own papers and press data: bore, stroke, compression, valve sizes, throttle, manifold volume, catalyst, gear ratios, weight.",
+  "The cam changes profile at 5,850 rpm (VTEC). High-cam lift and timing are from an owners' reference; the low cam's timing is an estimate.",
+  "Pipe lengths and silencer volumes are estimates: Honda does not publish them.",
+  "The openly licensed S2000 clips are a modified car and an engine-bay microphone, so this car is matched to its specifications, not to a recording."
+ ],
+ "engine": {
+  "cylinders": 4,
+  "bore": 0.087,
+  "stroke": 0.084,
+  "rod": 0.153,
+  "compression": 11.0,
+  "firingDeg": [
+   0.0,
+   540.0,
+   180.0,
+   360.0
+  ],
+  "bankDeg": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "idleRpm": 850,
+  "redlineRpm": 9000,
+  "inertia": 0.15,
+  "friction": [
+   75000.0,
+   9.0,
+   0.0011
+  ],
+  "intakeValve": {
+   "diameter": 0.036,
+   "lift": 0.008,
+   "open": 0,
+   "close": 25,
+   "count": 2
+  },
+  "exhaustValve": {
+   "diameter": 0.031,
+   "lift": 0.0078,
+   "open": 30,
+   "close": -5,
+   "count": 2
+  },
+  "portVolumeIn": 5.992236128345328e-05,
+  "portVolumeEx": 4.9935301069544406e-05,
+  "sparkAdvance": 30,
+  "burnDuration": 50,
+  "afr": 13.2,
+  "combustionEfficiency": 0.83,
+  "ccvIdle": 0.08,
+  "ccvLoad": 0.02,
+  "cylinderSpread": 0.03,
+  "wallTemp": 420,
+  "highCam": {
+   "switchRpm": 5850,
+   "intakeLift": 0.01215,
+   "intakeOpen": 25.5,
+   "intakeClose": 41.5,
+   "exhaustLift": 0.0111,
+   "exhaustOpen": 41.5,
+   "exhaustClose": 21.5
+  }
+ },
+ "nodes": [
+  {
+   "id": "airbox",
+   "volume": 0.0055,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle",
+   "volume": 0.0003,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "plenum",
+   "volume": 0.0012,
+   "wallTemp": 320,
+   "wallRate": 3.0
+  },
+  {
+   "id": "y14",
+   "volume": 6e-05,
+   "wallTemp": 800,
+   "wallRate": 3.0
+  },
+  {
+   "id": "y23",
+   "volume": 6e-05,
+   "wallTemp": 800,
+   "wallRate": 3.0
+  },
+  {
+   "id": "merge",
+   "volume": 6e-05,
+   "wallTemp": 720,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_in",
+   "volume": 6e-05,
+   "wallTemp": 680,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_out",
+   "volume": 6e-05,
+   "wallTemp": 680,
+   "wallRate": 3.0
+  },
+  {
+   "id": "front_silencer_in",
+   "volume": 6e-05,
+   "wallTemp": 560,
+   "wallRate": 3.0
+  },
+  {
+   "id": "front_silencer_mid",
+   "volume": 6e-05,
+   "wallTemp": 560,
+   "wallRate": 3.0
+  },
+  {
+   "id": "front_silencer_out",
+   "volume": 6e-05,
+   "wallTemp": 560,
+   "wallRate": 3.0
+  },
+  {
+   "id": "split",
+   "volume": 6e-05,
+   "wallTemp": 500,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_in",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_mid",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_out",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_in",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_mid",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_out",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet",
+   "source": "intake",
+   "position": [
+    1.75,
+    0.0,
+    0.62
+   ]
+  },
+  {
+   "id": "tail_l",
+   "source": "exhaust",
+   "position": [
+    -1.98,
+    0.52,
+    0.3
+   ]
+  },
+  {
+   "id": "tail_r",
+   "source": "exhaust",
+   "position": [
+    -1.98,
+    -0.52,
+    0.3
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox",
+   "to": "inlet",
+   "kind": "linear",
+   "length": 0.25,
+   "diameter": 0.075,
+   "wallTemp": 305,
+   "lining": 0.18
+  },
+  {
+   "from": "airbox",
+   "to": "pre_throttle",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.07,
+   "wallTemp": 310
+  },
+  {
+   "from": "plenum",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.18,
+   "diameter": 0.046,
+   "wallTemp": 330
+  },
+  {
+   "from": "plenum",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.18,
+   "diameter": 0.046,
+   "wallTemp": 330
+  },
+  {
+   "from": "plenum",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.18,
+   "diameter": 0.046,
+   "wallTemp": 330
+  },
+  {
+   "from": "plenum",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.18,
+   "diameter": 0.046,
+   "wallTemp": 330
+  },
+  {
+   "from": "ex:0",
+   "to": "y14",
+   "kind": "nonlinear",
+   "length": 0.42000000000000004,
+   "diameter": 0.042,
+   "wallTemp": 850
+  },
+  {
+   "from": "ex:3",
+   "to": "y14",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.042,
+   "wallTemp": 850
+  },
+  {
+   "from": "ex:1",
+   "to": "y23",
+   "kind": "nonlinear",
+   "length": 0.41000000000000003,
+   "diameter": 0.042,
+   "wallTemp": 850
+  },
+  {
+   "from": "ex:2",
+   "to": "y23",
+   "kind": "nonlinear",
+   "length": 0.39,
+   "diameter": 0.042,
+   "wallTemp": 850
+  },
+  {
+   "from": "y14",
+   "to": "merge",
+   "kind": "nonlinear",
+   "length": 0.3,
+   "diameter": 0.048,
+   "wallTemp": 760
+  },
+  {
+   "from": "y23",
+   "to": "merge",
+   "kind": "nonlinear",
+   "length": 0.31,
+   "diameter": 0.048,
+   "wallTemp": 760
+  },
+  {
+   "from": "cat_in",
+   "to": "cat_out",
+   "kind": "nonlinear",
+   "length": 0.15,
+   "diameter": 0.065,
+   "wallTemp": 680,
+   "lining": 0.06
+  },
+  {
+   "from": "merge",
+   "to": "cat_in",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.055,
+   "wallTemp": 720
+  },
+  {
+   "from": "front_silencer_in",
+   "to": "front_silencer_mid",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.1381976597885342,
+   "wallTemp": 560
+  },
+  {
+   "from": "front_silencer_mid",
+   "to": "front_silencer_out",
+   "kind": "nonlinear",
+   "length": 0.25,
+   "diameter": 0.06,
+   "wallTemp": 560,
+   "lining": 0.12,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "cat_out",
+   "to": "front_silencer_in",
+   "kind": "nonlinear",
+   "length": 0.85,
+   "diameter": 0.06,
+   "wallTemp": 620,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "front_silencer_out",
+   "to": "split",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.06,
+   "wallTemp": 520
+  },
+  {
+   "from": "muffler_l_in",
+   "to": "muffler_l_mid",
+   "kind": "nonlinear",
+   "length": 0.45,
+   "diameter": 0.17641891428004092,
+   "wallTemp": 460
+  },
+  {
+   "from": "muffler_l_mid",
+   "to": "muffler_l_out",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.042,
+   "wallTemp": 460,
+   "lining": 0.25,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "split",
+   "to": "muffler_l_in",
+   "kind": "nonlinear",
+   "length": 0.8,
+   "diameter": 0.045,
+   "wallTemp": 480
+  },
+  {
+   "from": "muffler_l_out",
+   "to": "tail_l",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.06,
+   "wallTemp": 430,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "muffler_r_in",
+   "to": "muffler_r_mid",
+   "kind": "nonlinear",
+   "length": 0.45,
+   "diameter": 0.17641891428004092,
+   "wallTemp": 460
+  },
+  {
+   "from": "muffler_r_mid",
+   "to": "muffler_r_out",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.042,
+   "wallTemp": 460,
+   "lining": 0.25,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "split",
+   "to": "muffler_r_in",
+   "kind": "nonlinear",
+   "length": 0.8,
+   "diameter": 0.045,
+   "wallTemp": 480
+  },
+  {
+   "from": "muffler_r_out",
+   "to": "tail_r",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.06,
+   "wallTemp": 430,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "pre_throttle",
+   "to": "plenum",
+   "area": 0.0030679615757712823,
+   "noise": "throttleIntake"
+  }
+ ],
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   420.0,
+   640.0,
+   910.0,
+   1250.0,
+   1700.0,
+   2300.0,
+   3000.0,
+   3900.0,
+   5000.0,
+   6400.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 1.0,
+  "slapLevel": 0.8,
+  "valveLevel": 0.9,
+  "position": [
+   1.05,
+   0.0,
+   0.5
+  ],
+  "bayLowpassHz": 2200,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Honda S2000 (AP1)",
+  "mass": 1349,
+  "gears": [
+   3.133,
+   2.045,
+   1.481,
+   1.161,
+   0.971,
+   0.811
+  ],
+  "finalDrive": 4.755999999999999,
+  "tyreRadius": 0.316,
+  "cda": 0.72,
+  "crr": 0.013,
+  "clutchTorque": 300,
+  "length": 4.12,
+  "width": 1.75,
+  "grip": 1.0,
+  "drivenFraction": 0.51,
+  "wheelInertia": 2.4,
+  "source": "research/honda-s2000-ap1.md"
+ },
+ "cellScale": 0.65,
+ "outputGainDb": -8
+}

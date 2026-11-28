@@ -1,0 +1,603 @@
+{
+ "name": "Lamborghini Aventador SVJ (straight pipe)",
+ "summary": "LP 770-4, 2018 to 2021. 6.5 litre V12, 770 CV at 8,500 rpm, all-wheel drive. Catalysts and silencer removed: two open pipes from the collectors to the tips.",
+ "layout": "V12, 60 degrees",
+ "notes": [
+  "From Lamborghini's own data: bore, stroke, compression, firing order, idle and limit, gear ratios, weight, tyres.",
+  "The gearbox has a 1.24 transfer gear on top of the published final drive; without it top speed would be 470 km/h.",
+  "Valve sizes and timing and every pipe and silencer dimension are estimates: Lamborghini does not publish them.",
+  "The cams are phased as the real engine's variable timing would do it: almost no overlap at idle, full overlap above 2,300 rpm.",
+  "Exhaust set as in Corsa mode, valves open. Only four seconds of real SVJ idle exist in an open recording.",
+  "The heaviest Gas path here; watch the load meter.",
+  "Straight pipe: every catalyst and the silencer are replaced by plain pipe of the bore around them, and the two banks no",
+  "longer meet: each bank of six runs alone to its own tip. Nothing damps the pulses, so the overrun crackle is louder too.",
+  "Measured against the stock car here: about 7 dB louder revving, 9 dB driving, 12 to 20 dB more above 2.5 kHz.",
+  "No open recording of a straight-piped SVJ was found to check it against."
+ ],
+ "engine": {
+  "cylinders": 12,
+  "bore": 0.095,
+  "stroke": 0.0764,
+  "rod": 0.1453,
+  "compression": 11.8,
+  "firingDeg": [
+   0.0,
+   240.0,
+   480.0,
+   120.0,
+   600.0,
+   360.0,
+   420.0,
+   660.0,
+   180.0,
+   540.0,
+   300.0,
+   60.0
+  ],
+  "bankDeg": [
+   30,
+   30,
+   30,
+   30,
+   30,
+   30,
+   -30,
+   -30,
+   -30,
+   -30,
+   -30,
+   -30
+  ],
+  "idleRpm": 900,
+  "redlineRpm": 8700,
+  "inertia": 0.14,
+  "friction": [
+   80000.0,
+   8.5,
+   0.001
+  ],
+  "intakeValve": {
+   "diameter": 0.037,
+   "lift": 0.0115,
+   "open": -2,
+   "close": 92,
+   "count": 2
+  },
+  "exhaustValve": {
+   "diameter": 0.031,
+   "lift": 0.0105,
+   "open": 86,
+   "close": 0,
+   "count": 2
+  },
+  "portVolumeIn": 6.498478651730094e-05,
+  "portVolumeEx": 5.415398876441745e-05,
+  "sparkAdvance": 30,
+  "burnDuration": 48,
+  "afr": 13.2,
+  "combustionEfficiency": 0.8,
+  "ccvIdle": 0.04,
+  "ccvLoad": 0.02,
+  "cylinderSpread": 0.03,
+  "wallTemp": 420,
+  "highCam": {
+   "switchRpm": 2300,
+   "intakeLift": 0.0115,
+   "intakeOpen": 28,
+   "intakeClose": 66,
+   "exhaustLift": 0.0105,
+   "exhaustOpen": 62,
+   "exhaustClose": 26
+  },
+  "overrunPops": 1.0
+ },
+ "nodes": [
+  {
+   "id": "plenum",
+   "volume": 0.013,
+   "wallTemp": 325,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_r",
+   "volume": 0.008,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle_r",
+   "volume": 0.0005,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_l",
+   "volume": 0.008,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle_l",
+   "volume": 0.0005,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "merge_r",
+   "volume": 6e-05,
+   "wallTemp": 800,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_r_a",
+   "volume": 6e-05,
+   "wallTemp": 860,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_r_b",
+   "volume": 6e-05,
+   "wallTemp": 860,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_tip_r",
+   "volume": 6e-05,
+   "wallTemp": 650,
+   "wallRate": 3.0
+  },
+  {
+   "id": "merge_l",
+   "volume": 6e-05,
+   "wallTemp": 800,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_l_a",
+   "volume": 6e-05,
+   "wallTemp": 860,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_l_b",
+   "volume": 6e-05,
+   "wallTemp": 860,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_tip_l",
+   "volume": 6e-05,
+   "wallTemp": 650,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet_r",
+   "source": "intake",
+   "position": [
+    -0.55,
+    -0.8,
+    1.0
+   ]
+  },
+  {
+   "id": "inlet_l",
+   "source": "intake",
+   "position": [
+    -0.55,
+    0.8,
+    1.0
+   ]
+  },
+  {
+   "id": "tail_r",
+   "source": "exhaust",
+   "position": [
+    -2.3,
+    -0.29,
+    0.6
+   ]
+  },
+  {
+   "id": "tail_l",
+   "source": "exhaust",
+   "position": [
+    -2.3,
+    0.29,
+    0.6
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox_r",
+   "to": "inlet_r",
+   "kind": "linear",
+   "length": 0.4,
+   "diameter": 0.09,
+   "wallTemp": 310,
+   "lining": 0.18
+  },
+  {
+   "from": "airbox_r",
+   "to": "pre_throttle_r",
+   "kind": "linear",
+   "length": 0.25,
+   "diameter": 0.09,
+   "wallTemp": 315
+  },
+  {
+   "from": "plenum",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.33,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.336,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.342,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.34800000000000003,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:4",
+   "kind": "linear",
+   "length": 0.35400000000000004,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:5",
+   "kind": "linear",
+   "length": 0.36,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "airbox_l",
+   "to": "inlet_l",
+   "kind": "linear",
+   "length": 0.4,
+   "diameter": 0.09,
+   "wallTemp": 310,
+   "lining": 0.18
+  },
+  {
+   "from": "airbox_l",
+   "to": "pre_throttle_l",
+   "kind": "linear",
+   "length": 0.25,
+   "diameter": 0.09,
+   "wallTemp": 315
+  },
+  {
+   "from": "plenum",
+   "to": "in:6",
+   "kind": "linear",
+   "length": 0.33,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:7",
+   "kind": "linear",
+   "length": 0.336,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:8",
+   "kind": "linear",
+   "length": 0.342,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:9",
+   "kind": "linear",
+   "length": 0.34800000000000003,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:10",
+   "kind": "linear",
+   "length": 0.35400000000000004,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:11",
+   "kind": "linear",
+   "length": 0.36,
+   "diameter": 0.048,
+   "wallTemp": 335
+  },
+  {
+   "from": "ex:0",
+   "to": "col_r_a",
+   "kind": "nonlinear",
+   "length": 0.27,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:1",
+   "to": "col_r_a",
+   "kind": "nonlinear",
+   "length": 0.35000000000000003,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:2",
+   "to": "col_r_a",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "col_r_a",
+   "to": "merge_r",
+   "kind": "nonlinear",
+   "length": 0.29000000000000004,
+   "diameter": 0.06,
+   "wallTemp": 830
+  },
+  {
+   "from": "ex:3",
+   "to": "col_r_b",
+   "kind": "nonlinear",
+   "length": 0.27,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:4",
+   "to": "col_r_b",
+   "kind": "nonlinear",
+   "length": 0.35000000000000003,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:5",
+   "to": "col_r_b",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "col_r_b",
+   "to": "merge_r",
+   "kind": "nonlinear",
+   "length": 0.32000000000000006,
+   "diameter": 0.06,
+   "wallTemp": 830
+  },
+  {
+   "from": "merge_r",
+   "to": "pre_tip_r",
+   "kind": "nonlinear",
+   "length": 0.64,
+   "diameter": 0.076,
+   "wallTemp": 720
+  },
+  {
+   "from": "pre_tip_r",
+   "to": "tail_r",
+   "kind": "nonlinear",
+   "length": 0.2,
+   "diameter": 0.09,
+   "wallTemp": 600,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "ex:6",
+   "to": "col_l_a",
+   "kind": "nonlinear",
+   "length": 0.27,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:7",
+   "to": "col_l_a",
+   "kind": "nonlinear",
+   "length": 0.35000000000000003,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:8",
+   "to": "col_l_a",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "col_l_a",
+   "to": "merge_l",
+   "kind": "nonlinear",
+   "length": 0.29000000000000004,
+   "diameter": 0.06,
+   "wallTemp": 830
+  },
+  {
+   "from": "ex:9",
+   "to": "col_l_b",
+   "kind": "nonlinear",
+   "length": 0.27,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:10",
+   "to": "col_l_b",
+   "kind": "nonlinear",
+   "length": 0.35000000000000003,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:11",
+   "to": "col_l_b",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 880
+  },
+  {
+   "from": "col_l_b",
+   "to": "merge_l",
+   "kind": "nonlinear",
+   "length": 0.32000000000000006,
+   "diameter": 0.06,
+   "wallTemp": 830
+  },
+  {
+   "from": "merge_l",
+   "to": "pre_tip_l",
+   "kind": "nonlinear",
+   "length": 0.72,
+   "diameter": 0.076,
+   "wallTemp": 720
+  },
+  {
+   "from": "pre_tip_l",
+   "to": "tail_l",
+   "kind": "nonlinear",
+   "length": 0.2,
+   "diameter": 0.09,
+   "wallTemp": 600,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "pre_throttle_r",
+   "to": "plenum",
+   "area": 0.006636614480708438,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "pre_throttle_l",
+   "to": "plenum",
+   "area": 0.006636614480708438,
+   "noise": "throttleIntake"
+  }
+ ],
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   420.0,
+   640.0,
+   910.0,
+   1250.0,
+   1700.0,
+   2300.0,
+   3000.0,
+   3900.0,
+   5000.0,
+   6400.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 0.9,
+  "slapLevel": 0.7,
+  "valveLevel": 0.9,
+  "position": [
+   -0.95,
+   0.0,
+   0.55
+  ],
+  "bayLowpassHz": 2600,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Lamborghini Aventador SVJ (straight pipe)",
+  "mass": 1850,
+  "gears": [
+   3.909,
+   2.438,
+   1.81,
+   1.458,
+   1.185,
+   0.967,
+   0.844
+  ],
+  "finalDrive": 3.55508,
+  "tyreRadius": 0.3455,
+  "cda": 0.78,
+  "crr": 0.014,
+  "clutchTorque": 900,
+  "length": 4.94,
+  "width": 2.1,
+  "grip": 1.35,
+  "drivenFraction": 1.0,
+  "wheelInertia": 6.5,
+  "source": "research/lamborghini-aventador-svj.md"
+ },
+ "cellScale": 0.72,
+ "outputGainDb": -24
+}

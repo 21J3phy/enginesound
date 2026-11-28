@@ -1,0 +1,479 @@
+{
+ "name": "Subaru WRX STI",
+ "summary": "VA, 2015 to 2021. EJ257, 2.5 litre turbocharged flat four, 305 hp, all-wheel drive.",
+ "layout": "Flat four, turbocharged",
+ "notes": [
+  "From Subaru's service data and press figures: bore, stroke, compression, valve lift, cam duration, idle, boost, turbo wheels, gear ratios.",
+  "The unequal-length manifold's pipe lengths and the silencers are estimates.",
+  "The left bank's pulses travel much further to the turbo than the right bank's, which gives the rumble.",
+  "Forced induction sound is the least developed part: the whistle is a tone tied to shaft speed."
+ ],
+ "engine": {
+  "cylinders": 4,
+  "bore": 0.0995,
+  "stroke": 0.079,
+  "rod": 0.1305,
+  "compression": 8.2,
+  "firingDeg": [
+   0.0,
+   360.0,
+   180.0,
+   540.0
+  ],
+  "bankDeg": [
+   90,
+   -90,
+   90,
+   -90
+  ],
+  "idleRpm": 700,
+  "redlineRpm": 7000,
+  "inertia": 0.22,
+  "friction": [
+   75000.0,
+   10.0,
+   0.0012
+  ],
+  "intakeValve": {
+   "diameter": 0.036,
+   "lift": 0.0094,
+   "open": 10,
+   "close": 50,
+   "count": 2
+  },
+  "exhaustValve": {
+   "diameter": 0.032,
+   "lift": 0.0094,
+   "open": 55,
+   "close": 5,
+   "count": 2
+  },
+  "portVolumeIn": 7.371304982482458e-05,
+  "portVolumeEx": 6.142754152068716e-05,
+  "sparkAdvance": 20,
+  "burnDuration": 54,
+  "afr": 11.8,
+  "combustionEfficiency": 0.585,
+  "ccvIdle": 0.1,
+  "ccvLoad": 0.025,
+  "cylinderSpread": 0.03,
+  "wallTemp": 420,
+  "overrunPops": 0.4
+ },
+ "nodes": [
+  {
+   "id": "airbox",
+   "volume": 0.007,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "comp_in",
+   "volume": 0.0006,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "charge",
+   "volume": 0.004,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "plenum",
+   "volume": 0.0035,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "up_pipe",
+   "volume": 0.0006,
+   "wallTemp": 950,
+   "wallRate": 3.0
+  },
+  {
+   "id": "downpipe",
+   "volume": 0.001,
+   "wallTemp": 820,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_in",
+   "volume": 6e-05,
+   "wallTemp": 720,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_out",
+   "volume": 6e-05,
+   "wallTemp": 720,
+   "wallRate": 3.0
+  },
+  {
+   "id": "split",
+   "volume": 6e-05,
+   "wallTemp": 520,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_in",
+   "volume": 6e-05,
+   "wallTemp": 470,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_mid",
+   "volume": 6e-05,
+   "wallTemp": 470,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_out",
+   "volume": 6e-05,
+   "wallTemp": 470,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_in",
+   "volume": 6e-05,
+   "wallTemp": 470,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_mid",
+   "volume": 6e-05,
+   "wallTemp": 470,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_out",
+   "volume": 6e-05,
+   "wallTemp": 470,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet",
+   "source": "intake",
+   "position": [
+    1.95,
+    0.45,
+    0.6
+   ]
+  },
+  {
+   "id": "tail_r",
+   "source": "exhaust",
+   "position": [
+    -2.25,
+    -0.5,
+    0.3
+   ]
+  },
+  {
+   "id": "tail_l",
+   "source": "exhaust",
+   "position": [
+    -2.25,
+    0.5,
+    0.3
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox",
+   "to": "inlet",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.075,
+   "wallTemp": 305,
+   "lining": 0.18
+  },
+  {
+   "from": "airbox",
+   "to": "comp_in",
+   "kind": "linear",
+   "length": 0.6,
+   "diameter": 0.06,
+   "wallTemp": 310
+  },
+  {
+   "from": "plenum",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.04,
+   "wallTemp": 330
+  },
+  {
+   "from": "plenum",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.04,
+   "wallTemp": 330
+  },
+  {
+   "from": "plenum",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.04,
+   "wallTemp": 330
+  },
+  {
+   "from": "plenum",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.04,
+   "wallTemp": 330
+  },
+  {
+   "from": "ex:0",
+   "to": "up_pipe",
+   "kind": "nonlinear",
+   "length": 0.28,
+   "diameter": 0.038,
+   "wallTemp": 920
+  },
+  {
+   "from": "ex:2",
+   "to": "up_pipe",
+   "kind": "nonlinear",
+   "length": 0.36,
+   "diameter": 0.038,
+   "wallTemp": 920
+  },
+  {
+   "from": "ex:1",
+   "to": "up_pipe",
+   "kind": "nonlinear",
+   "length": 0.78,
+   "diameter": 0.038,
+   "wallTemp": 920
+  },
+  {
+   "from": "ex:3",
+   "to": "up_pipe",
+   "kind": "nonlinear",
+   "length": 0.86,
+   "diameter": 0.038,
+   "wallTemp": 920
+  },
+  {
+   "from": "cat_in",
+   "to": "cat_out",
+   "kind": "nonlinear",
+   "length": 0.3,
+   "diameter": 0.075,
+   "wallTemp": 720,
+   "lining": 0.06
+  },
+  {
+   "from": "downpipe",
+   "to": "cat_in",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.07,
+   "wallTemp": 740
+  },
+  {
+   "from": "cat_out",
+   "to": "split",
+   "kind": "nonlinear",
+   "length": 2.0,
+   "diameter": 0.0635,
+   "wallTemp": 560,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "muffler_r_in",
+   "to": "muffler_r_mid",
+   "kind": "nonlinear",
+   "length": 0.45,
+   "diameter": 0.19178757972505306,
+   "wallTemp": 470
+  },
+  {
+   "from": "muffler_r_mid",
+   "to": "muffler_r_out",
+   "kind": "nonlinear",
+   "length": 0.45,
+   "diameter": 0.05,
+   "wallTemp": 470,
+   "lining": 0.22,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "split",
+   "to": "muffler_r_in",
+   "kind": "nonlinear",
+   "length": 0.5,
+   "diameter": 0.055,
+   "wallTemp": 500
+  },
+  {
+   "from": "muffler_r_out",
+   "to": "tail_r",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.07,
+   "wallTemp": 430,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "muffler_l_in",
+   "to": "muffler_l_mid",
+   "kind": "nonlinear",
+   "length": 0.45,
+   "diameter": 0.19178757972505306,
+   "wallTemp": 470
+  },
+  {
+   "from": "muffler_l_mid",
+   "to": "muffler_l_out",
+   "kind": "nonlinear",
+   "length": 0.45,
+   "diameter": 0.05,
+   "wallTemp": 470,
+   "lining": 0.22,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "split",
+   "to": "muffler_l_in",
+   "kind": "nonlinear",
+   "length": 0.5,
+   "diameter": 0.055,
+   "wallTemp": 500
+  },
+  {
+   "from": "muffler_l_out",
+   "to": "tail_l",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.07,
+   "wallTemp": 430,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "charge",
+   "to": "plenum",
+   "area": 0.0028274333882308137,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "blowoff",
+   "from": "charge",
+   "to": "comp_in",
+   "area": 0.0006157521601035994,
+   "noise": "boostValves"
+  },
+  {
+   "kind": "wastegate",
+   "from": "up_pipe",
+   "to": "downpipe",
+   "area": 0.0007068583470577034,
+   "noise": "boostValves"
+  }
+ ],
+ "turbo": {
+  "turbineFrom": "up_pipe",
+  "turbineTo": "downpipe",
+  "turbineArea": 0.0005,
+  "compressorFrom": "comp_in",
+  "compressorTo": "charge",
+  "compressorDiameter": 0.06,
+  "compressorBlades": 12,
+  "inertia": 2.6e-05,
+  "wastegateBar": 1.0,
+  "efficiency": 0.5
+ },
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0,
+  "boostValves": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   420.0,
+   640.0,
+   910.0,
+   1250.0,
+   1700.0,
+   2300.0,
+   3000.0,
+   3900.0,
+   5000.0,
+   6400.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 1.1,
+  "slapLevel": 0.9,
+  "valveLevel": 0.9,
+  "position": [
+   1.45,
+   0.0,
+   0.5
+  ],
+  "bayLowpassHz": 2000,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Subaru WRX STI (VA)",
+  "mass": 1616,
+  "gears": [
+   3.636,
+   2.235,
+   1.521,
+   1.137,
+   0.971,
+   0.756
+  ],
+  "finalDrive": 3.9,
+  "tyreRadius": 0.327,
+  "cda": 0.74,
+  "crr": 0.013,
+  "clutchTorque": 520,
+  "length": 4.6,
+  "width": 1.8,
+  "grip": 1.0,
+  "drivenFraction": 1.0,
+  "wheelInertia": 4.8,
+  "source": "research/subaru-wrx-sti-va.md"
+ },
+ "cellScale": 0.65,
+ "outputGainDb": -10
+}

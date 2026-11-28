@@ -1,0 +1,250 @@
+{
+ "name": "Yamaha SR500",
+ "summary": "1978 to 1999. Air-cooled 499 cc single, two valves, kick start, 23.5 kW at 6,500 rpm.",
+ "layout": "Single cylinder",
+ "notes": [
+  "From Yamaha's service data: bore, stroke, compression, valve sizes, cam duration and overlap, carburettor, gear ratios.",
+  "Valve lift, the header and the silencer are estimates.",
+  "No openly licensed recording of a 500 cc single was found, so this one has not been compared with a real bike."
+ ],
+ "engine": {
+  "cylinders": 1,
+  "bore": 0.087,
+  "stroke": 0.084,
+  "rod": 0.1452,
+  "compression": 9.0,
+  "firingDeg": [
+   0
+  ],
+  "bankDeg": [
+   0
+  ],
+  "idleRpm": 1100,
+  "redlineRpm": 7000,
+  "inertia": 0.035,
+  "friction": [
+   60000.0,
+   14.0,
+   0.0012
+  ],
+  "intakeValve": {
+   "diameter": 0.047,
+   "lift": 0.0094,
+   "open": 30,
+   "close": 62,
+   "count": 1
+  },
+  "exhaustValve": {
+   "diameter": 0.039,
+   "lift": 0.0094,
+   "open": 62,
+   "close": 30,
+   "count": 1
+  },
+  "portVolumeIn": 5.992236128345328e-05,
+  "portVolumeEx": 4.9935301069544406e-05,
+  "sparkAdvance": 30,
+  "burnDuration": 52,
+  "afr": 13.2,
+  "combustionEfficiency": 0.7,
+  "ccvIdle": 0.1,
+  "ccvLoad": 0.03,
+  "cylinderSpread": 0.0,
+  "wallTemp": 420,
+  "carburettor": true
+ },
+ "nodes": [
+  {
+   "id": "airbox",
+   "volume": 0.004,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "header_end",
+   "volume": 6e-05,
+   "wallTemp": 600,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_in",
+   "volume": 6e-05,
+   "wallTemp": 500,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_mid",
+   "volume": 6e-05,
+   "wallTemp": 500,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_out",
+   "volume": 6e-05,
+   "wallTemp": 500,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet",
+   "source": "intake",
+   "position": [
+    -0.25,
+    0.0,
+    0.75
+   ]
+  },
+  {
+   "id": "tail",
+   "source": "exhaust",
+   "position": [
+    -0.95,
+    -0.18,
+    0.38
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox",
+   "to": "inlet",
+   "kind": "linear",
+   "length": 0.08,
+   "diameter": 0.05,
+   "wallTemp": 305,
+   "lining": 0.18
+  },
+  {
+   "from": "ex:0",
+   "to": "header_end",
+   "kind": "nonlinear",
+   "length": 0.85,
+   "diameter": 0.038,
+   "wallTemp": 700
+  },
+  {
+   "from": "silencer_in",
+   "to": "silencer_mid",
+   "kind": "nonlinear",
+   "length": 0.42,
+   "diameter": 0.11679834016380371,
+   "wallTemp": 500
+  },
+  {
+   "from": "silencer_mid",
+   "to": "silencer_out",
+   "kind": "nonlinear",
+   "length": 0.3,
+   "diameter": 0.03,
+   "wallTemp": 500,
+   "lining": 0.18,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "header_end",
+   "to": "silencer_in",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.04,
+   "wallTemp": 560
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail",
+   "kind": "nonlinear",
+   "length": 0.08,
+   "diameter": 0.032,
+   "wallTemp": 450,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "airbox",
+   "to": "in:0",
+   "area": 0.0009079202768874504,
+   "noise": "throttleIntake"
+  }
+ ],
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   420.0,
+   640.0,
+   910.0,
+   1250.0,
+   1700.0,
+   2300.0,
+   3000.0,
+   3900.0,
+   5000.0,
+   6400.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 1.2,
+  "slapLevel": 1.4,
+  "valveLevel": 1.3,
+  "position": [
+   0.1,
+   0.0,
+   0.55
+  ],
+  "bayLowpassHz": 9000,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Yamaha SR500 with rider",
+  "mass": 253,
+  "gears": [
+   2.357,
+   1.556,
+   1.19,
+   0.917,
+   0.778
+  ],
+  "finalDrive": 6.7383750000000004,
+  "tyreRadius": 0.33,
+  "cda": 0.36,
+  "crr": 0.018,
+  "clutchTorque": 90,
+  "length": 2.1,
+  "width": 0.75,
+  "grip": 1.0,
+  "drivenFraction": 0.55,
+  "wheelInertia": 0.7,
+  "source": "research/yamaha-sr500.md"
+ },
+ "cellScale": 0.4,
+ "outputGainDb": -8
+}
