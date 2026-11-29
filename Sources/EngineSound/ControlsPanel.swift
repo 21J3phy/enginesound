@@ -21,9 +21,14 @@ struct ControlsPanel: View {
                         PanelButton(title: "Neutral", key: "N") { model.neutral() }
                         PanelButton(title: "Up", key: "E") { model.shift(by: 1) }
                     }
-                    LampToggle(title: "Auto clutch", isOn: $model.autoClutch)
-                    Text(model.autoClutch ? "The clutch is pressed for you during a gear change and near idle in gear."
-                                          : "Press the clutch more than half way to change gear.")
+                    HStack(spacing: 6) {
+                        LampToggle(title: "Paddle shift", isOn: $model.paddleShift)
+                        LampToggle(title: "Auto clutch", isOn: $model.autoClutch)
+                            .opacity(model.paddleShift ? 0.45 : 1)
+                    }
+                    Text(model.paddleShift ? "Q and E are the paddles. No clutch: going up, the gearbox cuts the spark for an instant; going down, it blips the throttle to match."
+                         : model.autoClutch ? "The clutch is pressed for you during a gear change and near idle in gear."
+                                            : "Press the clutch more than half way to change gear.")
                         .font(Theme.body(10.5))
                         .foregroundStyle(Theme.faint)
                         .fixedSize(horizontal: false, vertical: true)
@@ -112,7 +117,7 @@ private struct KeyLegend: View {
         [(["I"], "Ignition"), (["S"], "Starter, hold")],
         [(["↑", "W"], "Throttle"), (["⇧"], "Half throttle limit")],
         [(["↓", "B"], "Brake"), (["Space"], "Clutch, hold")],
-        [(["→", "E"], "Gear up"), (["←", "Q"], "Gear down")],
+        [(["→", "E"], "Gear up, paddle"), (["←", "Q"], "Gear down, paddle")],
         [(["N"], "Neutral")],
     ]
 

@@ -71,7 +71,7 @@
   "sparkAdvance": 30,
   "burnDuration": 48,
   "afr": 13.2,
-  "combustionEfficiency": 0.8,
+  "combustionEfficiency": 0.9052,
   "ccvIdle": 0.04,
   "ccvLoad": 0.02,
   "cylinderSpread": 0.03,
@@ -777,7 +777,8 @@
   "grip": 1.35,
   "drivenFraction": 1.0,
   "wheelInertia": 6.5,
-  "source": "research/lamborghini-aventador-svj.md"
+  "source": "research/lamborghini-aventador-svj.md",
+  "gearbox": "paddle"
  },
  "cellScale": 0.72,
  "outputGainDb": -18

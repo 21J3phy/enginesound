@@ -28,6 +28,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var problem: String?
     @Published var ignition = false { didSet { if ignition != oldValue { simulator?.setIgnition(ignition) } } }
     @Published var autoClutch = true
+    /// Gear changes from paddles, with no clutch: on by default for cars whose own gearbox works that way.
+    @Published var paddleShift = false
     @Published var slowMotion = false
     @Published var mix = MixSettings() { didSet { if mix != oldValue { applyMix() } } }
     @Published private(set) var listener = ListenerPosition.standard(carLength: 4.2)
@@ -52,6 +54,7 @@ final class AppModel: ObservableObject {
     private var listenerMoved = false
     private var sentGear = 0
     private var sentStarter = false
+    private var sentCut = 0.0
 
     private static let speedScales: [Double] = [120, 200, 280, 360]
     private static let listenerReaches: [Double] = [4.5, 7.5, ListenerPosition.farthest + 0.6]
@@ -125,6 +128,8 @@ final class AppModel: ObservableObject {
             controls.reset()
             sentGear = 0
             sentStarter = false
+            sentCut = 0
+            paddleShift = info.paddleShift
             speedScale = Self.speedScales[0]
             live.reset(for: info)
             live.clearFault()
@@ -149,6 +154,9 @@ final class AppModel: ObservableObject {
         }
         let telemetry = simulator.telemetry()
         controls.autoClutch = autoClutch
+        controls.paddles = paddleShift
+        controls.ratios = info.gearRatios
+        controls.redlineRpm = info.redlineRpm
         controls.step(dt: dt, rpm: telemetry.rpm, idleRpm: info.idleRpm, speedKmh: telemetry.speedKmh)
         simulator.setThrottle(controls.throttle)
         simulator.setClutch(controls.clutch)
@@ -156,6 +164,10 @@ final class AppModel: ObservableObject {
         if controls.gear != sentGear {
             sentGear = controls.gear
             simulator.setGear(sentGear)
+        }
+        if controls.sparkCut != sentCut {
+            sentCut = controls.sparkCut
+            simulator.setSparkCut(sentCut)
         }
         if controls.starter != sentStarter {
             sentStarter = controls.starter

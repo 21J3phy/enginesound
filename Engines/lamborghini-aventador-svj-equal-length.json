@@ -13,7 +13,7 @@
   "Twelve 720 mm primaries of 44 mm bore, equal to the millimetre. Each bank's six meet in a collector, and both banks' 350 mm",
   "secondaries meet again in one: every pulse arrives 60 degrees of crank after the last, so the exhaust sings at six times",
   "crank speed (850 Hz at 8,500 rpm) with the low burbling orders of unequal headers almost gone.",
-  "Then 300 mm of 110 mm pipe and two short tips. No catalysts, no silencer."
+  "Then 300 mm of 110 mm pipe and two 610 mm tips of 85 mm bore. No catalysts, no silencer."
  ],
  "engine": {
   "cylinders": 12,
@@ -76,7 +76,7 @@
   "sparkAdvance": 30,
   "burnDuration": 48,
   "afr": 13.2,
-  "combustionEfficiency": 0.8,
+  "combustionEfficiency": 0.9052,
   "ccvIdle": 0.04,
   "ccvLoad": 0.02,
   "cylinderSpread": 0.03,
@@ -441,7 +441,7 @@
    "from": "split",
    "to": "tail_r",
    "kind": "nonlinear",
-   "length": 0.18,
+   "length": 0.61,
    "diameter": 0.085,
    "wallTemp": 640,
    "noise": "exhaustRestrictions"
@@ -450,7 +450,7 @@
    "from": "split",
    "to": "tail_l",
    "kind": "nonlinear",
-   "length": 0.18,
+   "length": 0.61,
    "diameter": 0.085,
    "wallTemp": 640,
    "noise": "exhaustRestrictions"
@@ -549,7 +549,8 @@
   "grip": 1.35,
   "drivenFraction": 1.0,
   "wheelInertia": 6.5,
-  "source": "research/lamborghini-aventador-svj.md"
+  "source": "research/lamborghini-aventador-svj.md",
+  "gearbox": "paddle"
  },
  "cellScale": 0.9,
  "outputGainDb": -21
