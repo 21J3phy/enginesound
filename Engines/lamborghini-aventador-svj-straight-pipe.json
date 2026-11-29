@@ -75,7 +75,7 @@
   "sparkAdvance": 30,
   "burnDuration": 48,
   "afr": 13.2,
-  "combustionEfficiency": 0.9052,
+  "combustionEfficiency": 0.9237,
   "ccvIdle": 0.04,
   "ccvLoad": 0.02,
   "cylinderSpread": 0.03,
@@ -93,14 +93,32 @@
  },
  "nodes": [
   {
-   "id": "plenum",
-   "volume": 0.013,
+   "id": "plen_0",
+   "volume": 6e-05,
    "wallTemp": 325,
    "wallRate": 3.0
   },
   {
-   "id": "airbox_r",
-   "volume": 0.008,
+   "id": "plen_1",
+   "volume": 0.0004,
+   "wallTemp": 325,
+   "wallRate": 3.0
+  },
+  {
+   "id": "plen_2",
+   "volume": 6e-05,
+   "wallTemp": 325,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_r_in",
+   "volume": 6e-05,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_r_out",
+   "volume": 6e-05,
    "wallTemp": 315,
    "wallRate": 3.0
   },
@@ -111,8 +129,14 @@
    "wallRate": 3.0
   },
   {
-   "id": "airbox_l",
-   "volume": 0.008,
+   "id": "airbox_l_in",
+   "volume": 6e-05,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_l_out",
+   "volume": 6e-05,
    "wallTemp": 315,
    "wallRate": 3.0
   },
@@ -211,7 +235,31 @@
  ],
  "pipes": [
   {
-   "from": "airbox_r",
+   "from": "plen_1",
+   "to": "plen_0",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.165,
+   "wallTemp": 325
+  },
+  {
+   "from": "plen_1",
+   "to": "plen_2",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.165,
+   "wallTemp": 325
+  },
+  {
+   "from": "airbox_r_in",
+   "to": "airbox_r_out",
+   "kind": "linear",
+   "length": 0.35,
+   "diameter": 0.17,
+   "wallTemp": 315
+  },
+  {
+   "from": "airbox_r_in",
    "to": "inlet_r",
    "kind": "linear",
    "length": 0.4,
@@ -220,7 +268,7 @@
    "lining": 0.18
   },
   {
-   "from": "airbox_r",
+   "from": "airbox_r_out",
    "to": "pre_throttle_r",
    "kind": "linear",
    "length": 0.25,
@@ -228,7 +276,7 @@
    "wallTemp": 315
   },
   {
-   "from": "plenum",
+   "from": "plen_0",
    "to": "in:0",
    "kind": "linear",
    "length": 0.33,
@@ -236,7 +284,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_0",
    "to": "in:1",
    "kind": "linear",
    "length": 0.336,
@@ -244,7 +292,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_1",
    "to": "in:2",
    "kind": "linear",
    "length": 0.342,
@@ -252,7 +300,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_1",
    "to": "in:3",
    "kind": "linear",
    "length": 0.34800000000000003,
@@ -260,7 +308,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_2",
    "to": "in:4",
    "kind": "linear",
    "length": 0.35400000000000004,
@@ -268,7 +316,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_2",
    "to": "in:5",
    "kind": "linear",
    "length": 0.36,
@@ -276,7 +324,15 @@
    "wallTemp": 335
   },
   {
-   "from": "airbox_l",
+   "from": "airbox_l_in",
+   "to": "airbox_l_out",
+   "kind": "linear",
+   "length": 0.35,
+   "diameter": 0.17,
+   "wallTemp": 315
+  },
+  {
+   "from": "airbox_l_in",
    "to": "inlet_l",
    "kind": "linear",
    "length": 0.4,
@@ -285,7 +341,7 @@
    "lining": 0.18
   },
   {
-   "from": "airbox_l",
+   "from": "airbox_l_out",
    "to": "pre_throttle_l",
    "kind": "linear",
    "length": 0.25,
@@ -293,7 +349,7 @@
    "wallTemp": 315
   },
   {
-   "from": "plenum",
+   "from": "plen_0",
    "to": "in:6",
    "kind": "linear",
    "length": 0.33,
@@ -301,7 +357,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_0",
    "to": "in:7",
    "kind": "linear",
    "length": 0.336,
@@ -309,7 +365,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_1",
    "to": "in:8",
    "kind": "linear",
    "length": 0.342,
@@ -317,7 +373,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_1",
    "to": "in:9",
    "kind": "linear",
    "length": 0.34800000000000003,
@@ -325,7 +381,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_2",
    "to": "in:10",
    "kind": "linear",
    "length": 0.35400000000000004,
@@ -333,7 +389,7 @@
    "wallTemp": 335
   },
   {
-   "from": "plenum",
+   "from": "plen_2",
    "to": "in:11",
    "kind": "linear",
    "length": 0.36,
@@ -507,14 +563,14 @@
   {
    "kind": "throttle",
    "from": "pre_throttle_r",
-   "to": "plenum",
+   "to": "plen_1",
    "area": 0.006636614480708438,
    "noise": "throttleIntake"
   },
   {
    "kind": "throttle",
    "from": "pre_throttle_l",
-   "to": "plenum",
+   "to": "plen_1",
    "area": 0.006636614480708438,
    "noise": "throttleIntake"
   }

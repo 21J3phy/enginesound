@@ -150,7 +150,7 @@ struct ESEngine {
     float closed_t, decel_retard, idle_air; int overrun_cut, running;          // overrun: how long the pedal has been up, the spark taken back meanwhile
     float lam_trim, lam_hist[64]; int lam_w; float lam_dir, lam_clock;   // closed-loop fuel trim from the oxygen sensor
     volatile float c_spark_cut; unsigned char exh_node[MAX_NODES]; Rng prng;
-    int dbg_off, dbg_trace, backstops; float dyno_rpm; double m_thr, m_ivalve, m_evalve; long dbg_dump; float dbg_rms[16], dbg_orms[16];                    // development: ES_OFF=bits turns new effects off (1 afterburn, 2 film, 4 trim, 8 knock spread, 16 quench, 32 overrun spark, 64 mixture on the burn)
+    int dbg_off, dbg_trace, backstops; float dyno_rpm; double m_thr, m_ivalve, m_evalve; long dbg_dump; float dbg_rms[16], dbg_orms[16], dbg_pm[MAX_NODES], dbg_pv[MAX_NODES];                    // development: ES_OFF=bits turns new effects off (1 afterburn, 2 film, 4 trim, 8 knock spread, 16 quench, 32 overrun spark, 64 mixture on the burn)
     float turbo_w, wg_open, bov_open, turbo_phase;
     float comp_md, comp_nz, surge_lp; Rng srng;      // compressor with inertia: its mass flow, stall noise, how deep in surge
     float sc_phase, sc_torque, sc_dp, byp_open;      // supercharger: rotor angle, load on the crank, pressure it works against, bypass
@@ -1179,6 +1179,7 @@ static void control_step(ESEngine *e, float dtc) {
             if (P->to_outlet >= 0) { if (e->outlets[P->to_outlet].source == ES_SRC_INTAKE) mo_in += P->mout; else mo_ex += P->mout; } }
           for (int i = 0; i < e->npipes; i++) { Pipe *P = &e->pipes[i]; if (P->kind != ES_PIPE_NONLINEAR && P->to_outlet < 0) fprintf(stderr, "lin%d in %.6f out %.6f Pm %.0f Tm %.0f rho %.3f ", i, P->mL, P->mR, P->Pm, P->Tm, P->rho); }
           fprintf(stderr, "Tivc %.0f pivc %.0f kint %.2f kr %.1f ", e->cyl[0].T_ivc, e->cyl[0].p_ivc, e->cyl[0].knock_int, e->cyl[0].kr); fprintf(stderr, "mass held %.6f out-at-inlets %.6f out-at-tails %.6f thr %.6f ivalve %.6f evalve %.6f ", inv, mo_in, mo_ex, e->m_thr, e->m_ivalve, e->m_evalve); }
+        fprintf(stderr, "nodesrms"); for (int k = 0; k < e->nuser; k++) fprintf(stderr, " %.0f", sqrtf(e->dbg_pv[k] > 0 ? e->dbg_pv[k] : 0)); fprintf(stderr, " ");
         fprintf(stderr, "backstops %d ", e->backstops);
         fprintf(stderr, "lim env %.3g gain %.3g  ", e->lim_env, e->lim_gain); fprintf(stderr, "tr %.2f rpm %.0f cut %d ovr %d pop %.2f ret %.1f thr %.4f idle_int %.4f trim %+.3f cyl0 fresh %.2f fuel %.4f q %.0f film %.2e map %.2f\n",
                 e->step_count * e->dt, rpm, e->fuel_cut, e->overrun_cut, e->pop_timer, e->decel_retard, e->thr_area_frac, e->idle_int, e->lam_trim,
@@ -1359,6 +1360,7 @@ void es_render(ESEngine *e, float *left, float *right, int frames) {
             if (e->step_count % ctl_every == 0) control_step(e, ctl_every * e->dt);
             e->step_count++;
             solver_step(e);
+            if (e->dbg_trace) for (int k = 0; k < e->nuser; k++) { float pk = e->nodes[k].p; e->dbg_pm[k] += 2e-4f * (pk - e->dbg_pm[k]); e->dbg_pv[k] += 2e-4f * ((pk - e->dbg_pm[k]) * (pk - e->dbg_pm[k]) - e->dbg_pv[k]); }
             for (int k = 0; k < e->noutlets; k++) { Source *S = &e->src[k]; S->dec[S->decw] = e->outlets[k].sig; S->decw = (S->decw + 1) % DEC_TAPS;
                 if (e->dbg_trace && k < 16) e->dbg_orms[k] += 0.0005f * (e->outlets[k].sig * e->outlets[k].sig - e->dbg_orms[k]); }
         }
