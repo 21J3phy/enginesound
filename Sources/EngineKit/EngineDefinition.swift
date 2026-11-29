@@ -13,6 +13,7 @@ public struct EngineDefinition: Codable {
     public var pipes: [Pipe]
     public var orifices: [Orifice]
     public var turbo: Turbo?
+    public var supercharger: Supercharger?
     public var sourceGainsDb: [String: Double]?
     public var outputGainDb: Double?            // recording level for this car, so that its loudest moments fit
     public var cellScale: Double?               // finite-volume cell size relative to about 13 mm; smaller is finer and costs more
@@ -57,7 +58,7 @@ public struct EngineDefinition: Codable {
         public var noise: String?               // Flow noise group for gas squeezing into this pipe
     }
     public struct Orifice: Codable {
-        public var kind: String                 // "fixed", "throttle", "wastegate", "blowoff"
+        public var kind: String                 // "fixed", "throttle", "wastegate", "blowoff", "bypass"
         public var from: String, to: String
         public var area: Double
         public var noise: String?               // Flow noise group: exhaustRestrictions, throttleIntake, boostValves
@@ -66,6 +67,21 @@ public struct EngineDefinition: Codable {
         public var turbineFrom: String, turbineTo: String, turbineArea: Double
         public var compressorFrom: String, compressorTo: String, compressorDiameter: Double, compressorBlades: Int
         public var inertia: Double, wastegateBar: Double, efficiency: Double
+        // The compressor's air given mass, so that it can surge (flutter) when the throttle shuts at boost
+        public var ductLength: Double?, ductArea: Double?
+        public var surgeFlow: Double?           // flow coefficient at the surge line, mass flow / (rho U D^2)
+        public var chokeRatio: Double?          // flow at choke over flow at the surge line
+        public var workCoefficient: Double?     // ideal pressure rise at the surge line as a share of tip speed squared
+    }
+    /// A crank-driven Roots or twin-screw blower.
+    public struct Supercharger: Codable {
+        public var from: String, to: String
+        public var displacement: Double         // m3 per rotor turn
+        public var driveRatio: Double           // rotor turns per crank turn
+        public var lobes: Int                   // per rotor
+        public var leakArea: Double             // m2
+        public var efficiency: Double           // adiabatic
+        public var whineLevel: Double?          // the case's own whine, 1 = default
     }
     public struct Mechanical: Codable {
         public var modesHz: [Double], modesQ: [Double], modesGain: [Double]
@@ -102,6 +118,7 @@ public struct EngineInfo: Identifiable, Hashable {
     public let idleRpm: Double, redlineRpm: Double
     public let gearCount: Int
     public let forcedInduction: Bool
+    public let maxBoostBar: Double          // most boost the definition is set up for, for the gauge
     public let carName: String
     public let carLength: Double, carWidth: Double
     public let exhaustOutlets: [[Double]]   // x, y, z on the car
@@ -166,7 +183,8 @@ public enum EngineLibrary {
     public static func info(id: String, _ d: EngineDefinition) -> EngineInfo {
         EngineInfo(id: id, name: d.name, summary: d.summary, layout: d.layout, notes: d.notes ?? [], cylinders: d.engine.cylinders,
                    bore: d.engine.bore, stroke: d.engine.stroke, rod: d.engine.rod, firingDeg: d.engine.firingDeg, bankDeg: d.engine.bankDeg,
-                   idleRpm: d.engine.idleRpm, redlineRpm: d.engine.redlineRpm, gearCount: d.car.gears.count, forcedInduction: d.turbo != nil,
+                   idleRpm: d.engine.idleRpm, redlineRpm: d.engine.redlineRpm, gearCount: d.car.gears.count, forcedInduction: d.turbo != nil || d.supercharger != nil,
+                   maxBoostBar: d.turbo?.wastegateBar ?? d.supercharger.map { _ in 1.0 } ?? 0,
                    carName: d.car.name, carLength: d.car.length, carWidth: d.car.width,
                    exhaustOutlets: d.outlets.filter { $0.source == "exhaust" }.map { $0.position },
                    intakeOutlets: d.outlets.filter { $0.source == "intake" }.map { $0.position },

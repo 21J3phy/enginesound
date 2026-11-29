@@ -429,9 +429,246 @@ def wrxsti():
     save(d, "subaru-wrx-sti", -10, 0.65)
 
 
+# ------------------------------------------------------------------ Lexus LFA, 1LR-GUE
+def lfa():
+    # Toyota numbering: cylinders 1-5 on one bank, 6-10 on the other. A 72 degree vee with even firing: one firing every 72 degrees.
+    d = engine("Lexus LFA", "2010 to 2012. 1LR-GUE, 4.8 litre 72 degree V10, 412 kW (560 PS) at 8,700 rpm, 9,000 rpm limit.", "V10, 72 degrees",
+               ["From Lexus and Toyota data: bore 88.0 mm, stroke 79.0 mm, 4,805 cc, compression 12.0:1, 72 degree vee, even firing,",
+                "412 kW at 8,700 rpm, 480 N m at 7,000 rpm, 9,000 rpm limit, ten individual throttles, titanium rods and valves,",
+                "six-speed ASG ratios (3.231, 2.188, 1.609, 1.233, 0.970, 0.795; 3.417 final drive behind a 1.259 counter gear), 1,480 kg dry.",
+                "Not published, so estimated: rod length, valve sizes, lift and timing, the firing order (1-6-5-10-2-7-3-8-4-9, the usual",
+                "even-fire V10 sequence), and every pipe and silencer dimension.",
+                "Exhaust: equal-length five-into-one headers per bank, a catalyst per bank, the two banks meeting in the titanium silencer",
+                "with its valves open, out through the three tips in a triangle at the centre of the diffuser.",
+                "The crank and flywheel are the lightest here: idle to the limiter in well under a second, as the real car is known for.",
+                "Measured in esrender's drive run: 496 N m at 5,600 rpm and 404 kW at 8,330 rpm, where the run shifts (Lexus: 480 and 412)."],
+               10, 0.0880, 0.0790, 0.1380, 12.0, firing_from_order([1, 6, 5, 10, 2, 7, 3, 8, 4, 9], 72.0), [36] * 5 + [-36] * 5, 1050, 9000, 0.10,
+               [72e3, 8.5, 0.0009], (0.0345, 0.0118, 0, 40, 2), (0.0290, 0.0108, 42, 2, 2), spark=30, burn=44, afr=12.8, eff=0.79,
+               ccv=(0.05, 0.018), spread=0.025, wall=430, pops=0.55,
+               high_cam=dict(switchRpm=2600, intakeLift=0.0118, intakeOpen=32, intakeClose=70, exhaustLift=0.0108, exhaustOpen=62, exhaustClose=28))
+    # intake: two inlets beside the grille into one airbox and the surge tank; then a throttle and a short runner per cylinder
+    node(d, "airbox", 0.012, 312); node(d, "tank", 0.0090, 320)
+    for side, y in (("l", 0.48), ("r", -0.48)):
+        outlet(d, "inlet_" + side, "intake", [2.05, y, 0.55])
+        pipe(d, "airbox", "inlet_" + side, 0.55, 0.080, 308, lining=0.15)
+    pipe(d, "airbox", "tank", 0.30, 0.095, 315)
+    for c in range(10):
+        node(d, "itb_%d" % c, 0.00012, 330)
+        orifice(d, "throttle", "tank", "itb_%d" % c, area(0.045), "throttleIntake")
+        pipe(d, "itb_%d" % c, "in:%d" % c, 0.13, 0.044, 335)
+    junction(d, "silencer_in", 640)
+    for bank, base, side in (("a", 0, -1), ("b", 5, 1)):
+        junction(d, "col_" + bank, 880)
+        for k in range(5):
+            pipe(d, "ex:%d" % (base + k), "col_" + bank, 0.52, 0.040, 900, "nonlinear")     # equal length
+        catalyst(d, "cat_" + bank, 0.13, 0.072, 780)
+        pipe(d, "col_" + bank, "cat_%s_in" % bank, 0.22, 0.060, 840)
+        pipe(d, "cat_%s_out" % bank, "silencer_in", 1.55 + (0.03 if side > 0 else 0.0), 0.0635, 680, noise="exhaustRestrictions")
+    # the titanium silencer: a short packed through-pipe with the valves open
+    junction(d, "silencer_out", 560)
+    pipe(d, "silencer_in", "silencer_out", 0.34, 0.110, 600, lining=0.07)
+    for i, (y, z) in enumerate(((-0.075, 0.40), (0.075, 0.40), (0.0, 0.52))):
+        tail(d, "silencer_out", "tail_%d" % i, [-2.28, y, z], 0.12, 0.075, 540)
+    d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=1)
+    mech(d, [0.95, 0.0, 0.55], combustion=0.9, slap=0.6, valve=0.8, bay=2600, scale=1.05)
+    car(d, "Lexus LFA", 1555, [3.231, 2.188, 1.609, 1.233, 0.970, 0.795], 3.417 * 1.259, 0.3455, 0.61, 0.013, 720, 4.505, 1.895,
+        grip=1.2, driven=0.52, wheel_inertia=3.0, source="Lexus LFA owner's manual and press data")
+    save(d, "lexus-lfa", -20, 1.0)
+
+
+# ------------------------------------------------------------------ Chevrolet Corvette Z06 (C8), LT6
+def z06():
+    # GM numbering: odd cylinders on the left bank front to back, even on the right. Flat-plane crank, firing order
+    # 1-4-3-8-7-6-5-2: the banks take turns, so each bank fires evenly every 180 degrees.
+    d = engine("Chevrolet Corvette Z06", "C8, 2023 on. LT6, 5.5 litre flat-plane V8, 670 hp at 8,400 rpm, 8,600 rpm limit, mid-engined.", "V8, 90 degrees, flat-plane",
+               ["From GM: bore 104.25 mm, stroke 80 mm, compression 12.5:1, DOHC four valves, flat-plane crank, firing order 1-4-3-8-7-6-5-2,",
+                "670 hp at 8,400 rpm, 460 lb ft at 6,300 rpm, 8,600 rpm limit, two 87 mm throttles, 5.56 final drive.",
+                "The eight gear ratios are the Tremec TR-9080's as commonly listed; check them against GM's sheet.",
+                "Not published, so estimated: rod length, valve sizes, lift and timing, and every pipe and silencer dimension.",
+                "Each bank's four primaries meet in one collector, so each bank pulses evenly every 180 degrees: that is the shriek.",
+                "Exhaust set as in Track mode: the valves open, out through the four centre tips.",
+                "Measured in esrender's drive run: 613 N m at 6,450 rpm and 458 kW at 7,850 rpm, where the run shifts (GM: 624 and 500 at 8,400)."],
+               8, 0.10425, 0.0800, 0.1500, 12.5, firing_from_order([1, 4, 3, 8, 7, 6, 5, 2]), [-45, 45] * 4, 800, 8600, 0.13,
+               [75e3, 9.5, 0.0010], (0.0410, 0.0135, 4, 44, 2), (0.0340, 0.0125, 48, 6, 2), spark=28, burn=46, afr=12.8, eff=0.79,
+               ccv=(0.06, 0.02), spread=0.025, wall=430, pops=0.6,
+               high_cam=dict(switchRpm=2800, intakeLift=0.0145, intakeOpen=30, intakeClose=74, exhaustLift=0.0130, exhaustOpen=66, exhaustClose=26))
+    node(d, "plenum", 0.0095, 322)
+    for side, y in (("l", 1), ("r", -1)):
+        node(d, "airbox_" + side, 0.007, 315); node(d, "pre_throttle_" + side, 0.0005, 315)
+        outlet(d, "inlet_" + side, "intake", [-0.35, 0.98 * y, 0.70])                 # the scoops ahead of the rear wheels
+        pipe(d, "airbox_" + side, "inlet_" + side, 0.45, 0.085, 310, lining=0.15)
+        pipe(d, "airbox_" + side, "pre_throttle_" + side, 0.25, 0.087, 315)
+        orifice(d, "throttle", "pre_throttle_" + side, "plenum", area(0.087), "throttleIntake")
+    for c in range(8):
+        pipe(d, "plenum", "in:%d" % c, 0.22, 0.050, 335)
+    for bank, cyls, side in (("l", (0, 2, 4, 6), 1), ("r", (1, 3, 5, 7), -1)):
+        junction(d, "col_" + bank, 880)
+        for k, c in enumerate(cyls):
+            pipe(d, "ex:%d" % c, "col_" + bank, 0.46 + 0.01 * k, 0.044, 900, "nonlinear")
+        catalyst(d, "cat_" + bank, 0.14, 0.078, 780)
+        pipe(d, "col_" + bank, "cat_%s_in" % bank, 0.15, 0.064, 840)
+        junction(d, "muffler_%s_in" % bank, 600); junction(d, "muffler_%s_out" % bank, 560)
+        pipe(d, "cat_%s_out" % bank, "muffler_%s_in" % bank, 0.55, 0.0635, 700, noise="exhaustRestrictions")
+        pipe(d, "muffler_%s_in" % bank, "muffler_%s_out" % bank, 0.45, 0.120, 600, lining=0.10)
+        for i, yy in enumerate((0.09, 0.22)):
+            tail(d, "muffler_%s_out" % bank, "tail_%s_%d" % (bank, i), [-2.32, yy * side, 0.45], 0.12, 0.072, 540)
+    pipe(d, "muffler_l_in", "muffler_r_in", 0.25, 0.050, 600)                       # the banks share the silencer case
+    d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0)
+    mech(d, [-0.55, 0.0, 0.55], combustion=1.0, slap=0.8, valve=0.9, bay=2500)
+    car(d, "Chevrolet Corvette Z06 (C8)", 1640, [2.905, 1.759, 1.220, 0.878, 0.653, 0.508, 0.397, 0.320], 5.56, 0.353, 0.70, 0.013, 950, 4.685, 2.025,
+        grip=1.3, driven=0.60, wheel_inertia=3.6, source="GM press data for the 2023 Z06")
+    save(d, "chevrolet-corvette-z06-c8", -18, 0.8)
+
+
+# ------------------------------------------------------------------ Chevrolet Corvette ZR1 (C7), LT5 with its supercharger
+def zr1():
+    # GM numbering: odd cylinders on the left bank, even on the right. Cross-plane crank, firing order 1-8-7-2-6-5-4-3.
+    d = engine("Chevrolet Corvette ZR1", "C7, 2019. LT5, 6.2 litre supercharged V8 (Eaton R2650), 755 hp at 6,300 rpm, 715 lb ft, seven-speed manual.", "V8, 90 degrees, supercharged",
+               ["From GM: bore 103.25 mm, stroke 92 mm, compression 10.0:1, pushrod two valves, titanium intake valves,",
+                "755 hp at 6,300 rpm, 715 lb ft at 4,400 rpm, 6,500 rpm limit. Supercharger: Eaton R2650 TVS, 2.65 litres a turn,",
+                "four-lobe twisted rotors, about 0.96 bar at 15,860 rotor rpm, which puts the belt at 2.44 rotor turns per crank turn.",
+                "The throttle is ahead of the blower; a bypass valve lets the rotors idle off boost and shuts as the pedal goes down.",
+                "Valve sizes are the LT4's 2.13 and 1.59 in; lift, timing, rod length and every pipe and silencer dimension are estimates.",
+                "The seven-speed ratios are estimates for the Tremec TR-6070 in this car.",
+                "The whine is the rotors: each turn opens eight pockets of inlet air to the boost, and boost rushes back into each one.",
+                "Measured in esrender's drive run: 936 N m, 572 kW at 6,000 rpm, 0.93 bar (GM: 969 N m, 563 kW, about 0.96 bar)."],
+               8, 0.10325, 0.0920, 0.1549, 10.0, firing_from_order([1, 8, 7, 2, 6, 5, 4, 3]), [-45, 45] * 4, 700, 6500, 0.30,
+               [80e3, 11.0, 0.0013], (0.0541, 0.0128, 4, 58, 1), (0.0404, 0.0138, 66, 8, 1), spark=22, burn=50, afr=11.8, eff=0.71,
+               ccv=(0.08, 0.02), spread=0.03, wall=440, pops=0.5)
+    node(d, "airbox", 0.014, 310); node(d, "pre_throttle", 0.0006, 310); node(d, "sc_in", 0.0030, 320)
+    node(d, "sc_out", 0.0070, 335, rate=120.0)                                       # the plenum under the rotors, with the intercooler bricks
+    outlet(d, "inlet", "intake", [2.20, 0.0, 0.55])
+    pipe(d, "airbox", "inlet", 0.35, 0.110, 305, lining=0.12); pipe(d, "airbox", "pre_throttle", 0.45, 0.100, 310)
+    orifice(d, "throttle", "pre_throttle", "sc_in", area(0.095), "throttleIntake")
+    orifice(d, "bypass", "sc_out", "sc_in", area(0.058))
+    for c in range(8):
+        pipe(d, "sc_out", "in:%d" % c, 0.20, 0.050, 345)
+    for bank, cyls, side in (("l", (0, 2, 4, 6), 1), ("r", (1, 3, 5, 7), -1)):
+        junction(d, "col_" + bank, 860)
+        for k, c in enumerate(cyls):
+            pipe(d, "ex:%d" % c, "col_" + bank, 0.18 + 0.07 * k, 0.044, 880, "nonlinear")     # short, unequal, cast-style
+        catalyst(d, "cat_" + bank, 0.15, 0.072, 760)
+        pipe(d, "col_" + bank, "cat_%s_in" % bank, 0.12, 0.064, 800)
+        junction(d, "x_" + bank, 640)
+        pipe(d, "cat_%s_out" % bank, "x_" + bank, 1.30, 0.0635, 680, noise="exhaustRestrictions")
+        junction(d, "muffler_%s_in" % bank, 480); junction(d, "muffler_%s_out" % bank, 460)
+        pipe(d, "x_" + bank, "muffler_%s_in" % bank, 1.15, 0.0635, 560)
+        pipe(d, "muffler_%s_in" % bank, "muffler_%s_out" % bank, 0.55, 0.115, 470, lining=0.12)   # valves open: the straight route through the box
+        for i, yy in enumerate((0.09, 0.22)):
+            tail(d, "muffler_%s_out" % bank, "tail_%s_%d" % (bank, i), [-2.28, yy * side, 0.36], 0.12, 0.090, 440)
+    pipe(d, "x_l", "x_r", 0.20, 0.0635, 640)                                         # the X-pipe
+    d["supercharger"] = dict(**{"from": "sc_in", "to": "sc_out"}, displacement=0.00265, driveRatio=2.44, lobes=4, leakArea=0.00072,
+                             efficiency=0.68, whineLevel=1.2)
+    d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0)
+    mech(d, [1.30, 0.0, 0.62], combustion=1.0, slap=1.0, valve=1.2, bay=2200, scale=0.9)
+    car(d, "Chevrolet Corvette ZR1 (C7)", 1675, [2.29, 1.61, 1.21, 1.00, 0.85, 0.69, 0.57], 3.42, 0.338, 0.78, 0.013, 1150, 4.49, 1.97,
+        grip=1.15, driven=0.50, wheel_inertia=3.6, source="GM press data for the 2019 ZR1")
+    save(d, "chevrolet-corvette-zr1-c7", -16, 1.0)
+
+
+# ------------------------------------------------------------------ Ferrari 458 Italia, F136 FB
+def f458():
+    # Ferrari numbering: cylinders 1-4 on the right bank front to back, 5-8 on the left. Flat-plane, firing 1-5-3-7-4-8-2-6.
+    d = engine("Ferrari 458 Italia", "2009 to 2015. F136 FB, 4.5 litre flat-plane V8, 570 CV at 9,000 rpm, mid-engined, seven-speed dual clutch.", "V8, 90 degrees, flat-plane",
+               ["From Ferrari: bore 94 mm, stroke 81 mm, 4,497 cc, compression 12.5:1, flat-plane crank, 570 CV at 9,000 rpm,",
+                "540 N m at 6,000 rpm, 9,000 rpm limit, direct injection, dry sump.",
+                "Gear ratios 3.08, 2.18, 1.63, 1.29, 1.03, 0.84, 0.69 with a 5.14 final drive, as Wikipedia lists them: one source only.",
+                "Not published, so estimated: the firing order (1-5-3-7-4-8-2-6, alternating banks), rod length, valve sizes, lift and",
+                "timing, and every pipe and silencer dimension.",
+                "Each bank's four primaries pair off and meet again (four into two into one), then a catalyst per bank and the silencer",
+                "with its bypass valves open, out through the three tips stacked at the centre.",
+                "Measured in esrender's drive run: 521 N m at 6,230 rpm and 413 kW at 8,350 rpm, where the run shifts (Ferrari: 540 and 419 at 9,000)."],
+               8, 0.0940, 0.0810, 0.1430, 12.5, firing_from_order([1, 5, 3, 7, 4, 8, 2, 6]), [45] * 4 + [-45] * 4, 1000, 9000, 0.11,
+               [72e3, 8.5, 0.0009], (0.0365, 0.0122, 2, 42, 2), (0.0300, 0.0112, 46, 4, 2), spark=30, burn=44, afr=12.8, eff=0.82,
+               ccv=(0.05, 0.018), spread=0.025, wall=430, pops=0.7,
+               high_cam=dict(switchRpm=2800, intakeLift=0.0125, intakeOpen=32, intakeClose=74, exhaustLift=0.0115, exhaustOpen=68, exhaustClose=30))
+    node(d, "plenum", 0.0080, 322)
+    for side, y in (("r", -1), ("l", 1)):
+        node(d, "airbox_" + side, 0.006, 315); node(d, "pre_throttle_" + side, 0.0004, 315)
+        outlet(d, "inlet_" + side, "intake", [-1.30, 0.72 * y, 1.00])                  # the intakes beside the rear screen
+        pipe(d, "airbox_" + side, "inlet_" + side, 0.40, 0.080, 310, lining=0.15)
+        pipe(d, "airbox_" + side, "pre_throttle_" + side, 0.22, 0.078, 315)
+        orifice(d, "throttle", "pre_throttle_" + side, "plenum", area(0.076), "throttleIntake")
+    for c in range(8):
+        pipe(d, "plenum", "in:%d" % c, 0.20, 0.046, 335)
+    junction(d, "silencer_in", 650)
+    for bank, base, side in (("r", 0, -1), ("l", 4, 1)):
+        # 1 and 4 pair off, 2 and 3: within a bank they fire 180 degrees apart in pairs, so each pair is evenly spaced
+        junction(d, "y14_" + bank, 880); junction(d, "y23_" + bank, 880); junction(d, "col_" + bank, 840)
+        for k, y in ((0, "y14_"), (3, "y14_"), (1, "y23_"), (2, "y23_")):
+            pipe(d, "ex:%d" % (base + k), y + bank, 0.40, 0.040, 900, "nonlinear")
+        pipe(d, "y14_" + bank, "col_" + bank, 0.28, 0.050, 860); pipe(d, "y23_" + bank, "col_" + bank, 0.28, 0.050, 860)
+        catalyst(d, "cat_" + bank, 0.13, 0.072, 780)
+        pipe(d, "col_" + bank, "cat_%s_in" % bank, 0.12, 0.062, 820)
+        pipe(d, "cat_%s_out" % bank, "silencer_in", 0.55 + (0.03 if side > 0 else 0.0), 0.0635, 700, noise="exhaustRestrictions")
+    junction(d, "silencer_out", 580)
+    pipe(d, "silencer_in", "silencer_out", 0.36, 0.115, 620, lining=0.08)
+    for i, (y, z) in enumerate(((-0.11, 0.52), (0.11, 0.52), (0.0, 0.64))):
+        tail(d, "silencer_out", "tail_%d" % i, [-2.30, y, z], 0.10, 0.080, 560)
+    d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0)
+    mech(d, [-0.55, 0.0, 0.55], combustion=0.9, slap=0.7, valve=0.9, bay=2600, scale=1.05)
+    car(d, "Ferrari 458 Italia", 1640, [3.08, 2.18, 1.63, 1.29, 1.03, 0.84, 0.69], 5.14, 0.357, 0.65, 0.013, 800, 4.527, 1.937,
+        grip=1.25, driven=0.58, wheel_inertia=3.2, source="Ferrari press data; gear ratios from Wikipedia")
+    save(d, "ferrari-458-italia", -18, 0.8)
+
+
+# ------------------------------------------------------------------ Toyota Supra (A80) with a built 2JZ-GTE and one big turbo
+def supra1000():
+    # Cylinders 1 (front) to 6, firing order 1-5-3-6-2-4. The engine, cams and turbo are a typical 1,000 hp build, not one car.
+    d = engine("Toyota Supra 2JZ, 1000 hp", "A80 Supra, built 2JZ-GTE. One 92 mm turbo, 2.7 bar, 272 degree cams, no blow-off valve, screamer pipe.", "Inline six, turbocharged",
+               ["Engine from Toyota's data for the 2JZ-GTE: bore and stroke 86 mm, rod 142 mm, compression 8.5:1, firing order 1-5-3-6-2-4.",
+                "Gearbox: the Getrag V160 six-speed (3.827, 2.360, 1.685, 1.312, 1.000, 0.793) with a 3.133 final drive.",
+                "The build is a typical 1,000 hp street-and-drag car, not one particular car: forged bottom end, 272 degree 10.25 mm cams on 114 degree centres,",
+                "a big single turbo (92 mm compressor wheel on a T4 hotside) on a steam-pipe manifold, 2.7 bar, a front intercooler,",
+                "a 90 mm throttle, a 4 inch straight-through exhaust with no catalyst, and the wastegate open to the air (screamer pipe).",
+                "There is no blow-off valve. Shut the throttle at boost and the air in the charge pipes has nowhere to go: it stops the",
+                "compressor, runs backwards out of the filter and recovers, again and again until the shaft slows. That is the flutter,",
+                "and it comes out of the compressor's own map and the slug of air in it, not from a sound effect.",
+                "The wheel spools late: full boost from about 5,500 rpm, as these turbos do.",
+                "Measured in esrender's drive run: 1,061 N m at 5,800 rpm and 718 kW (963 hp) at 6,500 rpm on 2.75 bar, still climbing.",
+                "Each lift at boost surges the compressor about five times a second for one to two seconds."],
+               6, 0.0860, 0.0860, 0.1420, 8.5, firing_from_order([1, 5, 3, 6, 2, 4]), [0] * 6, 950, 8500, 0.19, [80e3, 10.5, 0.0013],
+               (0.0340, 0.01025, 22, 70, 2), (0.0290, 0.01025, 70, 22, 2), spark=18, burn=50, afr=11.6, eff=0.67,
+               ccv=(0.16, 0.03), spread=0.04, wall=440, pops=0.9)
+    # intake: open cone filter on the compressor, hot pipe, front intercooler, cold pipe, throttle, sheet-metal plenum
+    node(d, "comp_in", 0.0015, 305); node(d, "hotside", 0.0020, 380)
+    node(d, "intercooler", 0.0110, 320, rate=60.0); node(d, "pre_throttle", 0.0012, 320); node(d, "plenum", 0.0065, 325)
+    outlet(d, "inlet", "intake", [1.70, 0.42, 0.55])
+    pipe(d, "comp_in", "inlet", 0.10, 0.100, 300, lining=0.05)
+    pipe(d, "hotside", "intercooler", 0.90, 0.076, 360); pipe(d, "intercooler", "pre_throttle", 1.00, 0.076, 325)
+    orifice(d, "throttle", "pre_throttle", "plenum", area(0.090), "throttleIntake")
+    for c in range(6):
+        pipe(d, "plenum", "in:%d" % c, 0.20, 0.050, 330)
+    # exhaust: six primaries into one collector, the turbine, a 4 inch downpipe and a straight-through silencer
+    node(d, "up_pipe", 0.0010, 980); node(d, "downpipe", 0.0016, 850)
+    for c in range(6):
+        pipe(d, "ex:%d" % c, "up_pipe", 0.34 + 0.025 * abs(c - 2.5), 0.042, 940, "nonlinear")
+    node(d, "gate", 0.0004, 900)                                                       # the wastegate's outlet flange and bend
+    orifice(d, "wastegate", "up_pipe", "gate", area(0.060), "boostValves")              # a 60 mm external wastegate
+    outlet(d, "screamer", "exhaust", [1.05, -0.92, 0.32])
+    pipe(d, "gate", "screamer", 0.55, 0.0635, 800)                                       # its own 2.5 inch pipe out through the fender
+    # The joints in the 4 inch system are real volumes, not small merges: at 1,000 hp the gas leaves through them at half
+    # the speed of sound, and a merge too small to hold a step's worth of it empties and runs away numerically.
+    node(d, "dp_end", 0.0006, 760)
+    pipe(d, "downpipe", "dp_end", 0.85, 0.1016, 800)
+    node(d, "muffler_in", 0.0008, 560); node(d, "muffler_out", 0.0008, 520)
+    pipe(d, "dp_end", "muffler_in", 2.40, 0.1016, 640, noise="exhaustRestrictions")
+    pipe(d, "muffler_in", "muffler_out", 0.50, 0.130, 540, lining=0.06)                  # straight-through, lightly packed
+    tail(d, "muffler_out", "tail", [-2.30, -0.55, 0.32], 0.25, 0.1016, 500)
+    d["turbo"] = dict(turbineFrom="up_pipe", turbineTo="downpipe", turbineArea=0.00145, compressorFrom="comp_in", compressorTo="hotside",
+                      compressorDiameter=0.092, compressorBlades=12, inertia=1.4e-4, wastegateBar=2.7, efficiency=0.68,
+                      ductLength=0.30, ductArea=area(0.068), surgeFlow=0.06, chokeRatio=3.2, workCoefficient=0.52)
+    d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0, boostValves=4)
+    mech(d, [1.30, 0.0, 0.55], combustion=1.2, slap=1.0, valve=1.1, bay=2400)
+    car(d, "Toyota Supra (A80), 1000 hp build", 1620, [3.827, 2.360, 1.685, 1.312, 1.000, 0.793], 3.133, 0.339, 0.58, 0.014, 1600, 4.515, 1.81,
+        grip=1.2, driven=0.47, wheel_inertia=3.0, source="Toyota service data for the 2JZ-GTE and V160; the build is typical, not one car")
+    save(d, "toyota-supra-2jz-1000hp", -18, 0.9)
+
+
 if __name__ == "__main__":
     for old in ("single-500", "inline4-2000", "v8-crossplane-5000", "v12-6000", "turbo4-2000"):
         p = os.path.join(OUT, old + ".json")
         if os.path.exists(p):
             os.remove(p)
     vw1300(); sr500(); s2000(); mustang(); svj(); svj("straight"); svj("equal"); wrxsti()
+    lfa(); z06(); zr1(); f458(); supra1000()
