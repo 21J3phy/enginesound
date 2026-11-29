@@ -12,7 +12,7 @@ public final class Simulator {
 
     public struct Telemetry {
         public var rpm = 0.0, crankDeg = 0.0, speedKmh = 0.0
-        public var manifoldBar = 1.0, boostBar = 0.0, turboRpm = 0.0
+        public var manifoldBar = 1.0, boostBar = 0.0, turboRpm = 0.0, surge = 0.0
         public var torqueNm = 0.0, powerKw = 0.0
         public var throttle = 0.0, cpuLoad = 0.0, peak = 0.0, exhaustTempK = 0.0
         public var gear = 0
@@ -72,7 +72,7 @@ public final class Simulator {
         es_get_telemetry(core, &t)
         var out = Telemetry()
         out.rpm = Double(t.rpm); out.crankDeg = Double(t.crank_deg); out.speedKmh = Double(t.speed_mps) * 3.6
-        out.manifoldBar = Double(t.manifold_pa) / 1e5; out.boostBar = Double(t.boost_pa) / 1e5; out.turboRpm = Double(t.turbo_rpm)
+        out.manifoldBar = Double(t.manifold_pa) / 1e5; out.boostBar = Double(t.boost_pa) / 1e5; out.turboRpm = Double(t.turbo_rpm); out.surge = Double(t.surge)
         out.torqueNm = Double(t.torque_nm); out.powerKw = Double(t.power_w) / 1000
         out.throttle = Double(t.throttle_eff); out.cpuLoad = Double(t.cpu_load); out.peak = Double(t.peak); out.exhaustTempK = Double(t.exhaust_temp_k)
         out.gear = Int(t.gear); out.running = t.running != 0; out.fuelCut = t.fuel_cut != 0
@@ -131,17 +131,26 @@ public final class Simulator {
             if let n = p.noise, let g = noiseGroups[n] { es_set_pipe_noise(c, pid, g) }
         }
         let groups: [String: Int32] = ["exhaustValves": 0, "exhaustRestrictions": 1, "throttleIntake": 2, "boostValves": 3, "tailpipeJet": 4]
-        let kinds: [String: Int32] = ["fixed": 0, "throttle": 1, "wastegate": 2, "blowoff": 3]
+        let kinds: [String: Int32] = ["fixed": 0, "throttle": 1, "wastegate": 2, "blowoff": 3, "bypass": 4]
         for o in d.orifices {
             guard let k = kinds[o.kind] else { throw EngineError.invalid("unknown orifice kind \"\(o.kind)\"") }
             _ = es_add_orifice(c, k, try node(o.from), try node(o.to), Float(o.area), o.noise.flatMap { groups[$0] } ?? -1)
         }
         for (k, v) in d.sourceGainsDb ?? [:] { if let g = groups[k] { es_set_source_gain_db(c, g, Float(v)) } }
         if let t = d.turbo {
-            var ts = ESTurboSpec(turbine_from: try node(t.turbineFrom), turbine_to: try node(t.turbineTo), turbine_area: Float(t.turbineArea),
-                                 comp_from: try node(t.compressorFrom), comp_to: try node(t.compressorTo), comp_diameter: Float(t.compressorDiameter),
-                                 comp_blades: Int32(t.compressorBlades), inertia: Float(t.inertia), wastegate_pa: Float(t.wastegateBar * 1e5), efficiency: Float(t.efficiency))
+            var ts = ESTurboSpec()
+            ts.turbine_from = try node(t.turbineFrom); ts.turbine_to = try node(t.turbineTo); ts.turbine_area = Float(t.turbineArea)
+            ts.comp_from = try node(t.compressorFrom); ts.comp_to = try node(t.compressorTo); ts.comp_diameter = Float(t.compressorDiameter)
+            ts.comp_blades = Int32(t.compressorBlades); ts.inertia = Float(t.inertia); ts.wastegate_pa = Float(t.wastegateBar * 1e5); ts.efficiency = Float(t.efficiency)
+            ts.duct_length = Float(t.ductLength ?? 0); ts.duct_area = Float(t.ductArea ?? 0)
+            ts.surge_flow = Float(t.surgeFlow ?? 0); ts.choke_ratio = Float(t.chokeRatio ?? 0); ts.work_coef = Float(t.workCoefficient ?? 0)
             es_set_turbo(c, &ts)
+        }
+        if let k = d.supercharger {
+            var ks = ESSuperchargerSpec()
+            ks.from = try node(k.from); ks.to = try node(k.to); ks.displacement = Float(k.displacement); ks.drive_ratio = Float(k.driveRatio)
+            ks.lobes = Int32(k.lobes); ks.leak_area = Float(k.leakArea); ks.efficiency = Float(k.efficiency); ks.whine_level = Float(k.whineLevel ?? 1)
+            es_set_supercharger(c, &ks)
         }
         let m = d.mechanical
         var ms = ESMechSpec()

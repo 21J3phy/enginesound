@@ -23,7 +23,7 @@ swift build -c release
 .build/release/esrender lamborghini-aventador-svj rev svj.wav --listener -4,1,1.4
 ```
 
-`esrender <engine> idle|rev|drive [file.wav] [--listener x,y,z] [--mix exhaust,intake,mechanical] [--raw] [--no-road] [--mic] [--threads 6] [--rate 96000]`
+`esrender <engine> idle|rev|drive|pull [file.wav] [--listener x,y,z] [--mix exhaust,intake,mechanical] [--raw] [--no-road] [--mic] [--threads 6] [--rate 96000]`
 
 ## The cars
 
@@ -39,6 +39,13 @@ Each definition is a real car, from published figures where they exist and estim
 | `lamborghini-aventador-svj-straight-pipe` | The same SVJ with catalysts and silencer removed: each bank in one open pipe to its own tip |
 | `lamborghini-aventador-svj-equal-length` | The same SVJ with an equal-length race exhaust designed here for the highest pitch: twelve 720 mm primaries, all twelve cylinders into one collector, no catalysts or silencer |
 | `subaru-wrx-sti` | Subaru WRX STI (EJ257, turbocharged flat four) |
+| `lexus-lfa` | Lexus LFA (1LR-GUE, 4.8 litre 72 degree V10, ten throttles) |
+| `chevrolet-corvette-z06-c8` | Chevrolet Corvette Z06, C8 (LT6, 5.5 litre flat-plane V8) |
+| `chevrolet-corvette-zr1-c7` | Chevrolet Corvette ZR1, C7 (LT5, 6.2 litre V8 with its Eaton R2650 supercharger) |
+| `ferrari-458-italia` | Ferrari 458 Italia (F136 FB, 4.5 litre flat-plane V8) |
+| `toyota-supra-2jz-1000hp` | A typical 1,000 hp Supra: built 2JZ-GTE, one 92 mm turbo at 2.7 bar, no blow-off valve (it flutters), screamer pipe |
+
+`pull` is three full-throttle pulls in second gear, each ended by snapping the throttle shut at boost: the test for surge.
 
 
 ## What is inside
@@ -77,5 +84,5 @@ This was built before the planning behind it was complete. The open questions ar
 - **Mechanical levels are set by judgement,** aimed at published overall levels, not derived.
 - **Small high-frequency waves lose a few dB in the finite-volume pipes** above about 2.5 kHz compared with a grid twice as fine, which cannot run in real time.
 - **The S2000 is too strong at low speed**, by up to about 40% below 4,000 rpm against Honda's measured curve; the other cars' torque curves follow their published figures. Its intake, exhaust and low-cam dimensions are estimates.
-- **Forced induction is rough.** Boost, wastegate and blow-off behave; the whistle is a tone tied to shaft speed.
+- **Forced induction is partly rough.** Boost, wastegate and blow-off behave. A compressor given a duct (`ductLength`, `ductArea`) follows a map with a surge line and can surge (the Supra's flutter); one without keeps the older instant model (the STI). The supercharger moves a fixed volume per rotor turn and whines at its pocket rate. The turbo whistle is still a tone tied to shaft speed.
 - **The car body is a box.** The computed response around a real car shape is not built.

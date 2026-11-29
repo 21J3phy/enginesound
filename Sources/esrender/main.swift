@@ -2,7 +2,7 @@ import Foundation
 import EngineKit
 
 // Offline renderer: drives one Engine definition through a scripted run and writes a 48 kHz stereo WAV.
-//   esrender <engine id> <idle|rev|drive> [output.wav] [--listener x,y,z] [--mix exhaust,intake,mechanical] [--raw] [--no-road] [--mic] [--threads 6] [--rate 96000]
+//   esrender <engine id> <idle|rev|drive|pull> [output.wav] [--listener x,y,z] [--mix exhaust,intake,mechanical] [--raw] [--no-road] [--mic] [--threads 6] [--rate 96000]
 // Used to measure renders with the comparison tools and to check an Engine definition without opening the app.
 
 func fail(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data(using: .utf8)!); exit(1) }
@@ -40,7 +40,7 @@ sim.setMix(exhaust: mix[0], intake: mix[1], mechanical: mix[2], master: 1)
 sim.setFlowNoise(!raw); sim.setRoadReflection(road); sim.setMicrophone(mic)
 
 let fs = 48_000, block = 256
-let seconds: Double = script == "idle" ? 8 : script == "drive" ? 40 : 16
+let seconds: Double = script == "idle" ? 8 : script == "drive" ? 40 : script == "pull" ? 24 : 16
 let total = Int(seconds * Double(fs)) / block * block
 var left = [Float](repeating: 0, count: total), right = [Float](repeating: 0, count: total)
 sim.setIgnition(true); sim.setStarter(true)
@@ -64,14 +64,25 @@ while i < total {
         if t - shiftTime < 0.25 { cl = 1; th = 0 }
         if t > 30 { th = 0 }
         sim.setGear(gear); sim.setThrottle(th); sim.setClutch(cl)
+    } else if script == "pull" {    // three full-throttle pulls in second gear, each ended by snapping the pedal shut at boost
+        var th = 0.0, cl = 0.0
+        if t > 3 && gear == 0 { gear = 2 }
+        if t > 3 { cl = t < 3.3 ? 1 : t < 5 ? 1 - (t - 3.3) / 1.7 : 0 }
+        let lifts = [10.0, 15.5, 21.0]
+        if t > 3 { th = t < 5 ? 0.3 : 1 }
+        for l in lifts where t > l && t < l + 2.5 { th = 0 }
+        if t > 12.5 && t < 13.5 { th = 0.25 }       // settle before the next pull
+        if t > 18 && t < 19 { th = 0.25 }
+        if tel.rpm > 0.97 * sim.info.redlineRpm { th = min(th, 0.0) }
+        sim.setGear(gear); sim.setThrottle(th); sim.setClutch(cl)
     }
     left.withUnsafeMutableBufferPointer { l in right.withUnsafeMutableBufferPointer { r in
         sim.render(left: l.baseAddress! + i, right: r.baseAddress! + i, frames: block)
     } }
-    if (i / block) % (fs / block / 2) == 0 {
+    if (i / block) % (fs / block / (script == "pull" ? 8 : 2)) == 0 {
         let x = sim.telemetry()
-        print(String(format: "t %5.1f  %6.0f rpm  throttle %.2f  manifold %.2f bar  boost %.2f  %5.1f km/h  gear %d  %6.1f N m  %6.1f kW%@",
-                     t, x.rpm, x.throttle, x.manifoldBar, x.boostBar, x.speedKmh, x.gear, x.torqueNm, x.powerKw, x.fuelCut ? "  fuel cut" : ""))
+        print(String(format: "t %5.1f  %6.0f rpm  throttle %.2f  manifold %.2f bar  boost %.2f  %6.0f rpm  surge %.2f  %5.1f km/h  gear %d  %6.1f N m  %6.1f kW%@",
+                     t, x.rpm, x.throttle, x.manifoldBar, x.boostBar, x.turboRpm, x.surge, x.speedKmh, x.gear, x.torqueNm, x.powerKw, x.fuelCut ? "  fuel cut" : ""))
     }
     i += block
 }

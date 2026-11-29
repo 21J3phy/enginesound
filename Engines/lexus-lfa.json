@@ -1,0 +1,686 @@
+{
+ "name": "Lexus LFA",
+ "summary": "2010 to 2012. 1LR-GUE, 4.8 litre 72 degree V10, 412 kW (560 PS) at 8,700 rpm, 9,000 rpm limit.",
+ "layout": "V10, 72 degrees",
+ "notes": [
+  "From Lexus and Toyota data: bore 88.0 mm, stroke 79.0 mm, 4,805 cc, compression 12.0:1, 72 degree vee, even firing,",
+  "412 kW at 8,700 rpm, 480 N m at 7,000 rpm, 9,000 rpm limit, ten individual throttles, titanium rods and valves,",
+  "six-speed ASG ratios (3.231, 2.188, 1.609, 1.233, 0.970, 0.795; 3.417 final drive behind a 1.259 counter gear), 1,480 kg dry.",
+  "Not published, so estimated: rod length, valve sizes, lift and timing, the firing order (1-6-5-10-2-7-3-8-4-9, the usual",
+  "even-fire V10 sequence), and every pipe and silencer dimension.",
+  "Exhaust: equal-length five-into-one headers per bank, a catalyst per bank, the two banks meeting in the titanium silencer",
+  "with its valves open, out through the three tips in a triangle at the centre of the diffuser.",
+  "The crank and flywheel are the lightest here: idle to the limiter in well under a second, as the real car is known for.",
+  "Measured in esrender's drive run: 496 N m at 5,600 rpm and 404 kW at 8,330 rpm, where the run shifts (Lexus: 480 and 412)."
+ ],
+ "engine": {
+  "cylinders": 10,
+  "bore": 0.088,
+  "stroke": 0.079,
+  "rod": 0.138,
+  "compression": 12.0,
+  "firingDeg": [
+   0.0,
+   288.0,
+   432.0,
+   576.0,
+   144.0,
+   72.0,
+   360.0,
+   504.0,
+   648.0,
+   216.0
+  ],
+  "bankDeg": [
+   36,
+   36,
+   36,
+   36,
+   36,
+   -36,
+   -36,
+   -36,
+   -36,
+   -36
+  ],
+  "idleRpm": 1050,
+  "redlineRpm": 9000,
+  "inertia": 0.1,
+  "friction": [
+   72000.0,
+   8.5,
+   0.0009
+  ],
+  "intakeValve": {
+   "diameter": 0.0345,
+   "lift": 0.0118,
+   "open": 0,
+   "close": 40,
+   "count": 2
+  },
+  "exhaustValve": {
+   "diameter": 0.029,
+   "lift": 0.0108,
+   "open": 42,
+   "close": 2,
+   "count": 2
+  },
+  "portVolumeIn": 5.765852961727646e-05,
+  "portVolumeEx": 4.804877468106372e-05,
+  "sparkAdvance": 30,
+  "burnDuration": 44,
+  "afr": 12.8,
+  "combustionEfficiency": 0.79,
+  "ccvIdle": 0.05,
+  "ccvLoad": 0.018,
+  "cylinderSpread": 0.025,
+  "wallTemp": 430,
+  "highCam": {
+   "switchRpm": 2600,
+   "intakeLift": 0.0118,
+   "intakeOpen": 32,
+   "intakeClose": 70,
+   "exhaustLift": 0.0108,
+   "exhaustOpen": 62,
+   "exhaustClose": 28
+  },
+  "overrunPops": 0.55
+ },
+ "nodes": [
+  {
+   "id": "airbox",
+   "volume": 0.012,
+   "wallTemp": 312,
+   "wallRate": 3.0
+  },
+  {
+   "id": "tank",
+   "volume": 0.009,
+   "wallTemp": 320,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_0",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_1",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_2",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_3",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_4",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_5",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_6",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_7",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_8",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "itb_9",
+   "volume": 0.00012,
+   "wallTemp": 330,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_in",
+   "volume": 6e-05,
+   "wallTemp": 640,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_a",
+   "volume": 6e-05,
+   "wallTemp": 880,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_a_in",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_a_out",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_b",
+   "volume": 6e-05,
+   "wallTemp": 880,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_b_in",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_b_out",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_out",
+   "volume": 6e-05,
+   "wallTemp": 560,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet_l",
+   "source": "intake",
+   "position": [
+    2.05,
+    0.48,
+    0.55
+   ]
+  },
+  {
+   "id": "inlet_r",
+   "source": "intake",
+   "position": [
+    2.05,
+    -0.48,
+    0.55
+   ]
+  },
+  {
+   "id": "tail_0",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    -0.075,
+    0.4
+   ]
+  },
+  {
+   "id": "tail_1",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    0.075,
+    0.4
+   ]
+  },
+  {
+   "id": "tail_2",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    0.0,
+    0.52
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox",
+   "to": "inlet_l",
+   "kind": "linear",
+   "length": 0.55,
+   "diameter": 0.08,
+   "wallTemp": 308,
+   "lining": 0.15
+  },
+  {
+   "from": "airbox",
+   "to": "inlet_r",
+   "kind": "linear",
+   "length": 0.55,
+   "diameter": 0.08,
+   "wallTemp": 308,
+   "lining": 0.15
+  },
+  {
+   "from": "airbox",
+   "to": "tank",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.095,
+   "wallTemp": 315
+  },
+  {
+   "from": "itb_0",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_1",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_2",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_3",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_4",
+   "to": "in:4",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_5",
+   "to": "in:5",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_6",
+   "to": "in:6",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_7",
+   "to": "in:7",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_8",
+   "to": "in:8",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "itb_9",
+   "to": "in:9",
+   "kind": "linear",
+   "length": 0.13,
+   "diameter": 0.044,
+   "wallTemp": 335
+  },
+  {
+   "from": "ex:0",
+   "to": "col_a",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:1",
+   "to": "col_a",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:2",
+   "to": "col_a",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:3",
+   "to": "col_a",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:4",
+   "to": "col_a",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "cat_a_in",
+   "to": "cat_a_out",
+   "kind": "nonlinear",
+   "length": 0.13,
+   "diameter": 0.072,
+   "wallTemp": 780,
+   "lining": 0.06
+  },
+  {
+   "from": "col_a",
+   "to": "cat_a_in",
+   "kind": "nonlinear",
+   "length": 0.22,
+   "diameter": 0.06,
+   "wallTemp": 840
+  },
+  {
+   "from": "cat_a_out",
+   "to": "silencer_in",
+   "kind": "nonlinear",
+   "length": 1.55,
+   "diameter": 0.0635,
+   "wallTemp": 680,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "ex:5",
+   "to": "col_b",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:6",
+   "to": "col_b",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:7",
+   "to": "col_b",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:8",
+   "to": "col_b",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:9",
+   "to": "col_b",
+   "kind": "nonlinear",
+   "length": 0.52,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "cat_b_in",
+   "to": "cat_b_out",
+   "kind": "nonlinear",
+   "length": 0.13,
+   "diameter": 0.072,
+   "wallTemp": 780,
+   "lining": 0.06
+  },
+  {
+   "from": "col_b",
+   "to": "cat_b_in",
+   "kind": "nonlinear",
+   "length": 0.22,
+   "diameter": 0.06,
+   "wallTemp": 840
+  },
+  {
+   "from": "cat_b_out",
+   "to": "silencer_in",
+   "kind": "nonlinear",
+   "length": 1.58,
+   "diameter": 0.0635,
+   "wallTemp": 680,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_in",
+   "to": "silencer_out",
+   "kind": "nonlinear",
+   "length": 0.34,
+   "diameter": 0.11,
+   "wallTemp": 600,
+   "lining": 0.07
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail_0",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.075,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail_1",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.075,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail_2",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.075,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_0",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_1",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_2",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_3",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_4",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_5",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_6",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_7",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_8",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "tank",
+   "to": "itb_9",
+   "area": 0.0015904312808798329,
+   "noise": "throttleIntake"
+  }
+ ],
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 1
+ },
+ "mechanical": {
+  "modesHz": [
+   441.0,
+   672.0,
+   955.5,
+   1312.5,
+   1785.0,
+   2415.0,
+   3150.0,
+   4095.0,
+   5250.0,
+   6720.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 0.9,
+  "slapLevel": 0.6,
+  "valveLevel": 0.8,
+  "position": [
+   0.95,
+   0.0,
+   0.55
+  ],
+  "bayLowpassHz": 2600,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Lexus LFA",
+  "mass": 1555,
+  "gears": [
+   3.231,
+   2.188,
+   1.609,
+   1.233,
+   0.97,
+   0.795
+  ],
+  "finalDrive": 4.302002999999999,
+  "tyreRadius": 0.3455,
+  "cda": 0.61,
+  "crr": 0.013,
+  "clutchTorque": 720,
+  "length": 4.505,
+  "width": 1.895,
+  "grip": 1.2,
+  "drivenFraction": 0.52,
+  "wheelInertia": 3.0,
+  "source": "Lexus LFA owner's manual and press data"
+ },
+ "cellScale": 1.0,
+ "outputGainDb": -20
+}
