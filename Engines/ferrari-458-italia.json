@@ -1,0 +1,616 @@
+{
+ "name": "Ferrari 458 Italia",
+ "summary": "2009 to 2015. F136 FB, 4.5 litre flat-plane V8, 570 CV at 9,000 rpm, mid-engined, seven-speed dual clutch.",
+ "layout": "V8, 90 degrees, flat-plane",
+ "notes": [
+  "From Ferrari: bore 94 mm, stroke 81 mm, 4,497 cc, compression 12.5:1, flat-plane crank, 570 CV at 9,000 rpm,",
+  "540 N m at 6,000 rpm, 9,000 rpm limit, direct injection, dry sump.",
+  "Gear ratios 3.08, 2.18, 1.63, 1.29, 1.03, 0.84, 0.69 with a 5.14 final drive, as Wikipedia lists them: one source only.",
+  "Not published, so estimated: the firing order (1-5-3-7-4-8-2-6, alternating banks), rod length, valve sizes, lift and",
+  "timing, and every pipe and silencer dimension.",
+  "Each bank's four primaries pair off and meet again (four into two into one), then a catalyst per bank and the silencer",
+  "with its bypass valves open, out through the three tips stacked at the centre.",
+  "Measured in esrender's drive run: 521 N m at 6,230 rpm and 413 kW at 8,350 rpm, where the run shifts (Ferrari: 540 and 419 at 9,000)."
+ ],
+ "engine": {
+  "cylinders": 8,
+  "bore": 0.094,
+  "stroke": 0.081,
+  "rod": 0.143,
+  "compression": 12.5,
+  "firingDeg": [
+   0.0,
+   540.0,
+   180.0,
+   360.0,
+   90.0,
+   630.0,
+   270.0,
+   450.0
+  ],
+  "bankDeg": [
+   45,
+   45,
+   45,
+   45,
+   -45,
+   -45,
+   -45,
+   -45
+  ],
+  "idleRpm": 1000,
+  "redlineRpm": 9000,
+  "inertia": 0.11,
+  "friction": [
+   72000.0,
+   8.5,
+   0.0009
+  ],
+  "intakeValve": {
+   "diameter": 0.0365,
+   "lift": 0.0122,
+   "open": 2,
+   "close": 42,
+   "count": 2
+  },
+  "exhaustValve": {
+   "diameter": 0.03,
+   "lift": 0.0112,
+   "open": 46,
+   "close": 4,
+   "count": 2
+  },
+  "portVolumeIn": 6.745464382970017e-05,
+  "portVolumeEx": 5.6212203191416814e-05,
+  "sparkAdvance": 30,
+  "burnDuration": 44,
+  "afr": 12.8,
+  "combustionEfficiency": 0.82,
+  "ccvIdle": 0.05,
+  "ccvLoad": 0.018,
+  "cylinderSpread": 0.025,
+  "wallTemp": 430,
+  "highCam": {
+   "switchRpm": 2800,
+   "intakeLift": 0.0125,
+   "intakeOpen": 32,
+   "intakeClose": 74,
+   "exhaustLift": 0.0115,
+   "exhaustOpen": 68,
+   "exhaustClose": 30
+  },
+  "overrunPops": 0.7
+ },
+ "nodes": [
+  {
+   "id": "plenum",
+   "volume": 0.008,
+   "wallTemp": 322,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_r",
+   "volume": 0.006,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle_r",
+   "volume": 0.0004,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_l",
+   "volume": 0.006,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle_l",
+   "volume": 0.0004,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_in",
+   "volume": 6e-05,
+   "wallTemp": 650,
+   "wallRate": 3.0
+  },
+  {
+   "id": "y14_r",
+   "volume": 6e-05,
+   "wallTemp": 880,
+   "wallRate": 3.0
+  },
+  {
+   "id": "y23_r",
+   "volume": 6e-05,
+   "wallTemp": 880,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_r",
+   "volume": 6e-05,
+   "wallTemp": 840,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_r_in",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_r_out",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "y14_l",
+   "volume": 6e-05,
+   "wallTemp": 880,
+   "wallRate": 3.0
+  },
+  {
+   "id": "y23_l",
+   "volume": 6e-05,
+   "wallTemp": 880,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_l",
+   "volume": 6e-05,
+   "wallTemp": 840,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_l_in",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_l_out",
+   "volume": 6e-05,
+   "wallTemp": 780,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_out",
+   "volume": 6e-05,
+   "wallTemp": 580,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet_r",
+   "source": "intake",
+   "position": [
+    -1.3,
+    -0.72,
+    1.0
+   ]
+  },
+  {
+   "id": "inlet_l",
+   "source": "intake",
+   "position": [
+    -1.3,
+    0.72,
+    1.0
+   ]
+  },
+  {
+   "id": "tail_0",
+   "source": "exhaust",
+   "position": [
+    -2.3,
+    -0.11,
+    0.52
+   ]
+  },
+  {
+   "id": "tail_1",
+   "source": "exhaust",
+   "position": [
+    -2.3,
+    0.11,
+    0.52
+   ]
+  },
+  {
+   "id": "tail_2",
+   "source": "exhaust",
+   "position": [
+    -2.3,
+    0.0,
+    0.64
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox_r",
+   "to": "inlet_r",
+   "kind": "linear",
+   "length": 0.4,
+   "diameter": 0.08,
+   "wallTemp": 310,
+   "lining": 0.15
+  },
+  {
+   "from": "airbox_r",
+   "to": "pre_throttle_r",
+   "kind": "linear",
+   "length": 0.22,
+   "diameter": 0.078,
+   "wallTemp": 315
+  },
+  {
+   "from": "airbox_l",
+   "to": "inlet_l",
+   "kind": "linear",
+   "length": 0.4,
+   "diameter": 0.08,
+   "wallTemp": 310,
+   "lining": 0.15
+  },
+  {
+   "from": "airbox_l",
+   "to": "pre_throttle_l",
+   "kind": "linear",
+   "length": 0.22,
+   "diameter": 0.078,
+   "wallTemp": 315
+  },
+  {
+   "from": "plenum",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:4",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:5",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:6",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "plenum",
+   "to": "in:7",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.046,
+   "wallTemp": 335
+  },
+  {
+   "from": "ex:0",
+   "to": "y14_r",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:3",
+   "to": "y14_r",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:1",
+   "to": "y23_r",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:2",
+   "to": "y23_r",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "y14_r",
+   "to": "col_r",
+   "kind": "nonlinear",
+   "length": 0.28,
+   "diameter": 0.05,
+   "wallTemp": 860
+  },
+  {
+   "from": "y23_r",
+   "to": "col_r",
+   "kind": "nonlinear",
+   "length": 0.28,
+   "diameter": 0.05,
+   "wallTemp": 860
+  },
+  {
+   "from": "cat_r_in",
+   "to": "cat_r_out",
+   "kind": "nonlinear",
+   "length": 0.13,
+   "diameter": 0.072,
+   "wallTemp": 780,
+   "lining": 0.06
+  },
+  {
+   "from": "col_r",
+   "to": "cat_r_in",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.062,
+   "wallTemp": 820
+  },
+  {
+   "from": "cat_r_out",
+   "to": "silencer_in",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.0635,
+   "wallTemp": 700,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "ex:4",
+   "to": "y14_l",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:7",
+   "to": "y14_l",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:5",
+   "to": "y23_l",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "ex:6",
+   "to": "y23_l",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.04,
+   "wallTemp": 900
+  },
+  {
+   "from": "y14_l",
+   "to": "col_l",
+   "kind": "nonlinear",
+   "length": 0.28,
+   "diameter": 0.05,
+   "wallTemp": 860
+  },
+  {
+   "from": "y23_l",
+   "to": "col_l",
+   "kind": "nonlinear",
+   "length": 0.28,
+   "diameter": 0.05,
+   "wallTemp": 860
+  },
+  {
+   "from": "cat_l_in",
+   "to": "cat_l_out",
+   "kind": "nonlinear",
+   "length": 0.13,
+   "diameter": 0.072,
+   "wallTemp": 780,
+   "lining": 0.06
+  },
+  {
+   "from": "col_l",
+   "to": "cat_l_in",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.062,
+   "wallTemp": 820
+  },
+  {
+   "from": "cat_l_out",
+   "to": "silencer_in",
+   "kind": "nonlinear",
+   "length": 0.5800000000000001,
+   "diameter": 0.0635,
+   "wallTemp": 700,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_in",
+   "to": "silencer_out",
+   "kind": "nonlinear",
+   "length": 0.36,
+   "diameter": 0.115,
+   "wallTemp": 620,
+   "lining": 0.08
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail_0",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.08,
+   "wallTemp": 560,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail_1",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.08,
+   "wallTemp": 560,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_out",
+   "to": "tail_2",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.08,
+   "wallTemp": 560,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "pre_throttle_r",
+   "to": "plenum",
+   "area": 0.004536459791783661,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "pre_throttle_l",
+   "to": "plenum",
+   "area": 0.004536459791783661,
+   "noise": "throttleIntake"
+  }
+ ],
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   441.0,
+   672.0,
+   955.5,
+   1312.5,
+   1785.0,
+   2415.0,
+   3150.0,
+   4095.0,
+   5250.0,
+   6720.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 0.9,
+  "slapLevel": 0.7,
+  "valveLevel": 0.9,
+  "position": [
+   -0.55,
+   0.0,
+   0.55
+  ],
+  "bayLowpassHz": 2600,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Ferrari 458 Italia",
+  "mass": 1640,
+  "gears": [
+   3.08,
+   2.18,
+   1.63,
+   1.29,
+   1.03,
+   0.84,
+   0.69
+  ],
+  "finalDrive": 5.14,
+  "tyreRadius": 0.357,
+  "cda": 0.65,
+  "crr": 0.013,
+  "clutchTorque": 800,
+  "length": 4.527,
+  "width": 1.937,
+  "grip": 1.25,
+  "drivenFraction": 0.58,
+  "wheelInertia": 3.2,
+  "source": "Ferrari press data; gear ratios from Wikipedia"
+ },
+ "cellScale": 0.8,
+ "outputGainDb": -18
+}

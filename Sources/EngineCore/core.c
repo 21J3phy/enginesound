@@ -124,7 +124,7 @@ typedef struct {
 } Cyl;
 
 struct ESEngine {
-    ESConfig cfg; ESEngineSpec spec; ESMechSpec mech; ESCarSpec car; ESTurboSpec turbo; int has_turbo, finalized;
+    ESConfig cfg; ESEngineSpec spec; ESMechSpec mech; ESCarSpec car; ESTurboSpec turbo; int has_turbo, finalized; ESSuperchargerSpec sc; int has_sc;
     char err[160];
     float dt; int os;               // solver step, solver steps per output sample
     Node nodes[MAX_NODES]; int nnodes, nuser, amb, port_in0, port_ex0, cyl0;
@@ -144,6 +144,8 @@ struct ESEngine {
     volatile float c_spark_cut; unsigned char exh_node[MAX_NODES]; Rng prng;
     int dbg_off;                    // development: ES_OFF=bits turns new effects off (1 afterburn, 2 film, 4 trim, 8 knock spread, 16 quench)
     float turbo_w, wg_open, bov_open, turbo_phase;
+    float comp_md, comp_nz, surge_lp; Rng srng;      // compressor with inertia: its mass flow, stall noise, how deep in surge
+    float sc_phase, sc_torque, sc_dp, byp_open;      // supercharger: rotor angle, load on the crank, pressure it works against, bypass
     // mechanical
     Mode modes[ES_MAX_MODES]; float mexc[3]; Rng mrng; float fan_phase, fan_lp, start_phase;
     int tyre_src; float tyre_bp[2]; Rng trng;
@@ -200,6 +202,7 @@ void es_set_engine(ESEngine *e, const ESEngineSpec *s) { e->spec = *s; }
 void es_set_mechanical(ESEngine *e, const ESMechSpec *s) { e->mech = *s; }
 void es_set_car(ESEngine *e, const ESCarSpec *s) { e->car = *s; }
 void es_set_turbo(ESEngine *e, const ESTurboSpec *s) { e->turbo = *s; e->has_turbo = 1; }
+void es_set_supercharger(ESEngine *e, const ESSuperchargerSpec *s) { e->sc = *s; e->has_sc = 1; }
 void es_set_pipe_lining(ESEngine *e, int pipe, float amount) { if (pipe >= 0 && pipe < e->npipes) e->pipes[pipe].lining = amount < 0 ? 0 : amount > 0.6f ? 0.6f : amount; }
 void es_set_pipe_noise(ESEngine *e, int pipe, int group) { if (pipe >= 0 && pipe < e->npipes && group < ES_NOISE_GROUPS) e->pipes[pipe].noise = group; }
 void es_set_source_gain_db(ESEngine *e, int g, float db) { if (g >= 0 && g < ES_NOISE_GROUPS) { if (db > 10) db = 10; if (db < -10) db = -10; e->gain_db[g] = db; } }
@@ -295,7 +298,12 @@ int es_finalize(ESEngine *e) {
         o->rng.s = seedr.s ^ (0x85EBCA6Bu * (uint32_t)(i + 3)); if (!o->rng.s) o->rng.s = 3; }
     if (e->has_turbo) { e->turbo.turbine_from = resolve(e, e->turbo.turbine_from); e->turbo.turbine_to = resolve(e, e->turbo.turbine_to);
         e->turbo.comp_from = resolve(e, e->turbo.comp_from); e->turbo.comp_to = resolve(e, e->turbo.comp_to);
-        if (e->turbo.turbine_from < 0 || e->turbo.turbine_to < 0 || e->turbo.comp_from < 0 || e->turbo.comp_to < 0) { snprintf(e->err, sizeof e->err, "turbo joins an unknown node"); return -1; } }
+        if (e->turbo.turbine_from < 0 || e->turbo.turbine_to < 0 || e->turbo.comp_from < 0 || e->turbo.comp_to < 0) { snprintf(e->err, sizeof e->err, "turbo joins an unknown node"); return -1; }
+        if (e->turbo.surge_flow <= 0) e->turbo.surge_flow = 0.06f; if (e->turbo.choke_ratio <= 1.2f) e->turbo.choke_ratio = 3.2f; if (e->turbo.work_coef <= 0) e->turbo.work_coef = 0.5f;
+        e->srng.s = seedr.s ^ 0x3C6EF372u; if (!e->srng.s) e->srng.s = 41; }
+    if (e->has_sc) { e->sc.from = resolve(e, e->sc.from); e->sc.to = resolve(e, e->sc.to);
+        if (e->sc.from < 0 || e->sc.to < 0) { snprintf(e->err, sizeof e->err, "supercharger joins an unknown node"); return -1; }
+        if (e->sc.lobes < 2) e->sc.lobes = 3; if (e->sc.efficiency <= 0.1f) e->sc.efficiency = 0.65f; e->byp_open = 1; }
     // valve orifices: intake passage -> cylinder, cylinder -> exhaust passage
     e->ovalve0 = e->norif;
     for (int c = 0; c < nc; c++) {
@@ -659,7 +667,7 @@ static void solver_step(ESEngine *e) {
     // ---- orifices set by the controls, then every orifice
     for (int i = 0; i < e->ovalve0; i++) {
         Orifice *o = &e->orif[i]; float open = 1;
-        if (o->kind == ES_ORIFICE_THROTTLE) open = e->thr_area_frac; else if (o->kind == ES_ORIFICE_WASTEGATE) open = e->wg_open; else if (o->kind == ES_ORIFICE_BLOWOFF) open = e->bov_open;
+        if (o->kind == ES_ORIFICE_THROTTLE) open = e->thr_area_frac; else if (o->kind == ES_ORIFICE_WASTEGATE) open = e->wg_open; else if (o->kind == ES_ORIFICE_BLOWOFF) open = e->bov_open; else if (o->kind == ES_ORIFICE_BYPASS) open = e->byp_open;
         if (open > 1e-5f) orifice_step(e, o, o->area * open, o->noise >= 0 ? noise_on * NOISE_K[o->noise] : 0); else o->mdot = 0;
     }
     float dphi = e->omega * dt * (180.0f / PI_F), thdeg = e->theta * (180.0f / PI_F);
@@ -695,16 +703,74 @@ static void solver_step(ESEngine *e) {
             node_flow(a, b, md, CP * a->T - dh, dt); pt = md * dh;
         }
         Node *ci = &e->nodes[t->comp_from], *co = &e->nodes[t->comp_to];
-        float utip = e->turbo_w * 0.5f * t->comp_diameter, dhc = 0.62f * utip * utip;
-        float prc = powf(1 + 0.72f * dhc / (CP * ci->T), GAM / GM1), ptarget = prc * ci->p;
-        float ac = 0.35f * PI_F * t->comp_diameter * t->comp_diameter / 4, rho = ci->p / (RG * ci->T), dpc = ptarget - co->p;
-        float md = ac * rho * (dpc >= 0 ? 1.0f : -1.0f) * sqrtf(2 * fabsf(dpc) / rho);
-        // the whistle: the flow ripples once per shaft turn, more the faster it spins
+        float utip = e->turbo_w * 0.5f * t->comp_diameter;
         e->turbo_phase += e->turbo_w * dt; if (e->turbo_phase > 2 * PI_F) e->turbo_phase -= 2 * PI_F;
-        if (e->c_noise) md *= 1 + 0.004f * (e->turbo_w * 1e-4f) * (e->turbo_w * 1e-4f) * sinf(e->turbo_phase);
-        if (md > 0) { node_flow(ci, co, md, CP * ci->T + dhc, dt); pc = md * dhc; } else node_flow(co, ci, -md, CP * co->T, dt);
+        if (t->duct_length > 0 && t->duct_area > 0) {
+            // The compressor as a pressure rise that depends on how much air goes through it, acting on the slug of air in
+            // its passages (Greitzer's model). The rise is highest at the surge line; with more flow it falls off towards
+            // choke, and with less it falls too, to the shut-off rise at no flow, and climbs again for flow driven backwards.
+            // Where the rise grows with flow the system is unstable: the air in the charge pipes and the slug in the wheel
+            // swap energy until the flow collapses, runs backwards out of the inlet, and recovers. That is the flutter.
+            float rho = ci->p / (RG * ci->T), D2 = t->comp_diameter * t->comp_diameter;
+            float u = utip > 5 ? utip : 5, ms = t->surge_flow * rho * u * D2;
+            float pr_pk = powf(1 + t->work_coef * u * u / (CP * ci->T), GAM / GM1), dpk = (pr_pk - 1) * ci->p;
+            float W = 0.5f * ms, md = e->comp_md, rise;
+            if (md >= ms) { float x = (md - ms) / ((t->choke_ratio - 1) * ms); rise = dpk * (1 - x * x * x); if (x > 1) rise -= dpk * 4 * (x - 1); }
+            else { float x = md / W - 1; rise = 0.6f * dpk + 0.2f * dpk * (1 + 1.5f * x - 0.5f * x * x * x); }
+            // stalled blades shed eddies: rough broadband noise while the flow is left of the surge line
+            float stall = md < ms ? (ms - md) / ms : 0; if (stall > 1.5f) stall = 1.5f;
+            float sw = dpk / 40000.0f; e->surge_lp += (stall * (sw < 1 ? sw : 1) - e->surge_lp) * 0.0005f;   // only counts once there is boost to lose
+            if (e->c_noise) {
+                e->comp_nz += 0.25f * (rng_normal(&e->srng) - e->comp_nz);
+                rise += 0.35f * e->gain_lin[ES_NOISE_BOOST_VALVES] * stall * dpk * e->comp_nz;
+                // the whistle: the flow ripples once per shaft turn, more the faster it spins
+                rise *= 1 + 0.01f * (e->turbo_w * 1e-4f) * (e->turbo_w * 1e-4f) * sinf(e->turbo_phase);
+            }
+            md += dt * t->duct_area / t->duct_length * (rise - (co->p - ci->p));
+            float mmax = t->choke_ratio * ms * 1.3f + 0.05f; if (md > mmax) md = mmax; if (md < -mmax) md = -mmax;
+            e->comp_md = md;
+            if (md > 0) {
+                float pr = co->p / ci->p; if (pr < 1) pr = 1;
+                float dh = CP * ci->T * (powf(pr, GM1 / GAM) - 1) / 0.72f + 0.04f * utip * utip;
+                node_flow(ci, co, md, CP * ci->T + dh, dt); pc = md * dh;
+            } else {
+                // driven backwards the wheel still churns the air it throws out of the inlet
+                float dh = 0.5f * utip * utip; node_flow(co, ci, -md, CP * co->T + dh, dt); pc = -md * dh;
+            }
+        } else {
+            float dhc = 0.62f * utip * utip;
+            float prc = powf(1 + 0.72f * dhc / (CP * ci->T), GAM / GM1), ptarget = prc * ci->p;
+            float ac = 0.35f * PI_F * t->comp_diameter * t->comp_diameter / 4, rho = ci->p / (RG * ci->T), dpc = ptarget - co->p;
+            float md = ac * rho * (dpc >= 0 ? 1.0f : -1.0f) * sqrtf(2 * fabsf(dpc) / rho);
+            // the whistle: the flow ripples once per shaft turn, more the faster it spins
+            if (e->c_noise) md *= 1 + 0.004f * (e->turbo_w * 1e-4f) * (e->turbo_w * 1e-4f) * sinf(e->turbo_phase);
+            if (md > 0) { node_flow(ci, co, md, CP * ci->T + dhc, dt); pc = md * dhc; } else node_flow(co, ci, -md, CP * co->T, dt);
+        }
         float w = e->turbo_w > 300 ? e->turbo_w : 300;
         e->turbo_w += dt * ((pt - pc) / w - 2.0e-7f * e->turbo_w) / t->inertia; if (e->turbo_w < 0) e->turbo_w = 0; if (e->turbo_w > 26000) e->turbo_w = 26000;
+    }
+    // ---- supercharger: the rotors move a fixed volume of air per turn, whatever the pressures
+    e->sc_torque = 0;
+    if (e->has_sc) {
+        ESSuperchargerSpec *k = &e->sc; Node *a = &e->nodes[k->from], *b = &e->nodes[k->to];
+        float wr = e->omega * k->drive_ratio, q = k->displacement * wr / (2 * PI_F), rho = a->p / (RG * a->T);
+        e->sc_phase += wr * dt; if (e->sc_phase > 2 * PI_F) e->sc_phase -= 2 * PI_F;
+        float dp = b->p - a->p; e->sc_dp = dp;
+        // Each pocket of inlet air opens to the outlet at a lower pressure, and outlet air rushes back into it: the flow
+        // out pulses 2 x lobes times per rotor turn, harder the more boost there is. The twisted rotors spread each
+        // opening over part of a turn, which keeps the pulse round.
+        int pk = 2 * k->lobes; float back = dp > 0 ? dp / b->p : 0, ph = pk * e->sc_phase;
+        float rip = 1 + (0.05f + 1.1f * back) * (sinf(ph) + 0.35f * sinf(2 * ph + 0.9f) + 0.12f * sinf(3 * ph + 2.1f));
+        float md = rho * q * rip; if (md < 0) md = 0;
+        // the work: compressing the air to the outlet's pressure, at the blower's adiabatic efficiency (the twisted rotors
+        // of a TVS or a screw compress some of the way inside, so this is closer than the plain Roots push of q dp)
+        float dh = 0, pw;
+        if (dp > 0) { dh = CP * a->T * (powf(b->p / a->p, GM1 / GAM) - 1) / k->efficiency; pw = rho * q * dh; }
+        else pw = q * dp * k->efficiency;                       // drawn through against a vacuum, the air turns the rotors
+        node_flow(a, b, md, CP * a->T + dh, dt);
+        if (dp > 0 && k->leak_area > 0) { float ml = orifice_mdot(e, k->leak_area, b->p, b->T, a->p); node_flow(b, a, ml, CP * b->T, dt); }
+        float pf = 0.8e-3f * wr * wr * k->displacement * 1000;               // bearings, gears and belt, W
+        e->sc_torque = ((pw > 0 ? pw : 0.5f * pw) + pf) / (e->omega > 20 ? e->omega : 20);
     }
     // ---- pipes
     gather_ends(e);
@@ -771,6 +837,9 @@ static void solver_step(ESEngine *e) {
                 }
             } else if (!s->carburettor) C->film_ecu -= C->film_ecu * (1 - expf(-tc / (1.25f * tau)));
             C->film += X * inj - evap; if (C->film < 0) C->film = 0;
+            // A port wall holds only so much fuel: the film is a thin layer on the valve and the port floor, not a store
+            // that grows with every boosted charge. Ten naturally aspirated charges' worth; the unboosted engines here stay below it.
+            float film_max = 10 * e->vd * RHO_ATM / AFR_ST; if (C->film > film_max) C->film = film_max; if (C->film_ecu > film_max) C->film_ecu = film_max;
             C->air_last = air;
             float fuelm = cy->m * cy->fuel + (1 - X) * inj + evap;          // fuel in the cylinder: this charge's and any left over
             cy->fuel = fuelm / cy->m; if (cy->fuel > 0.3f) cy->fuel = 0.3f;
@@ -887,6 +956,7 @@ static void solver_step(ESEngine *e) {
     e->wheel_w += dt * (twheel - ftyre * rt - tbrake) / iw; if (e->wheel_w < 0) e->wheel_w = 0;
     e->vspeed += dt * (ftyre - fres) / e->car.mass; if (e->vspeed < 0) e->vspeed = 0;
     e->clutch_torque_now = tclutch;
+    torque -= e->sc_torque;
     e->omega += dt * (torque - tfric + tstart - tclutch) / s->inertia; if (e->omega < 0) e->omega = 0;
     e->theta += e->omega * dt; if (e->theta > 4 * PI_F) e->theta -= 4 * PI_F;
     e->torque_acc += torque - tfric; e->torque_n++;
@@ -949,6 +1019,9 @@ static void control_step(ESEngine *e, float dtc) {
         float bov = (e->s_thr < 0.05f && pl > 0 && e->nodes[e->turbo.comp_to].p > pl + 25000 && boost > 15000) ? 1.0f : 0.0f;
         e->bov_open += (bov - e->bov_open) * (1 - expf(-dtc / (bov > e->bov_open ? 0.004f : 0.05f)));
     }
+    // supercharger bypass: held open off boost so the blower idles, shut as the pedal goes down
+    if (e->has_sc) { float want = 1 - (e->s_thr - 0.15f) / 0.35f; if (want < 0) want = 0; if (want > 1) want = 1;
+        e->byp_open += (want - e->byp_open) * (1 - expf(-dtc / 0.06f)); }
     for (int i = 0; i < e->npipes; i++) if (e->pipes[i].kind == ES_PIPE_LINEAR) wg_control(e, &e->pipes[i], dtc);
     if (getenv("ES_DEBUG") && e->step_count % (int)e->cfg.solver_rate == 0) {
         float thr = 0; for (int i = 0; i < e->ovalve0; i++) if (e->orif[i].kind == ES_ORIFICE_THROTTLE) thr += e->orif[i].mdot;
@@ -1065,6 +1138,12 @@ static void mechanical_sample(ESEngine *e, Source *S) {
         d = e->comb[(w - 1201) & 2047]; v = x + 0.45f * d; e->comb[w & 2047] = v;
         e->apw = w + 1; y = 0.7f * y + 0.5f * v;
     }
+    if (e->has_sc && e->sc.whine_level > 0) {
+        // The rotor case: the pocket pulses ring the case and the gears driving the rotors mesh at their own rate.
+        float wr = e->omega * e->sc.drive_ratio, ph = 2 * e->sc.lobes * e->sc_phase, dpb = e->sc_dp > 0 ? e->sc_dp / 1e5f : 0;
+        float lev = e->sc.whine_level * (wr / 1000.0f) * (wr / 1000.0f) * (0.05f + 0.6f * dpb), n = rng_normal(&e->mrng);
+        y += lev * (sinf(ph) * (1 + 0.15f * n) + 0.4f * sinf(2 * ph + 0.5f) + 0.15f * sinf(ph * 1.5f));
+    }
     if (e->c_start && e->omega < 44.0f) {
         // The starter: its pinion on the ring gear whines at the tooth-passing rate, rising and falling as each
         // cylinder comes up on compression and slows the crank.
@@ -1119,7 +1198,10 @@ void es_render(ESEngine *e, float *left, float *right, int frames) {
     t->rpm = rpm; t->crank_deg = e->theta * 180.0f / PI_F; t->speed_mps = e->vspeed; t->gear = e->c_gear; t->running = rpm > 300 && e->c_ign;
     t->fuel_cut = e->fuel_cut; t->throttle_eff = e->s_thr; t->torque_nm = e->torque_avg; t->power_w = e->torque_avg * e->omega;
     float man = PATM; for (int i = 0; i < e->ovalve0; i++) if (e->orif[i].kind == ES_ORIFICE_THROTTLE) { man = e->nodes[e->orif[i].b].p; break; }
-    t->manifold_pa = man; t->boost_pa = e->has_turbo ? e->nodes[e->turbo.comp_to].p - PATM : 0; t->turbo_rpm = e->turbo_w * 9.5493f;
+    if (e->has_sc) man = e->nodes[e->sc.to].p;          // the throttle is ahead of the blower: the cylinders see its outlet
+    t->manifold_pa = man; t->boost_pa = e->has_turbo ? e->nodes[e->turbo.comp_to].p - PATM : e->has_sc ? e->nodes[e->sc.to].p - PATM : 0;
+    t->turbo_rpm = e->has_turbo ? e->turbo_w * 9.5493f : e->has_sc ? e->omega * e->sc.drive_ratio * 9.5493f : 0;
+    t->surge = e->surge_lp > 1 ? 1 : e->surge_lp;
     t->exhaust_temp_k = e->nodes[e->port_ex0].T; t->peak = peak;
     for (int c = 0; c < e->spec.cylinders; c++) t->cyl_pressure[c] = e->nodes[e->cyl0 + c].p;
     double el = (double)(mach_absolute_time() - t0) * e->tb.numer / e->tb.denom * 1e-9, au = frames / (double)e->cfg.output_rate;

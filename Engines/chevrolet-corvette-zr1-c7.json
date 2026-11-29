@@ -1,0 +1,603 @@
+{
+ "name": "Chevrolet Corvette ZR1",
+ "summary": "C7, 2019. LT5, 6.2 litre supercharged V8 (Eaton R2650), 755 hp at 6,300 rpm, 715 lb ft, seven-speed manual.",
+ "layout": "V8, 90 degrees, supercharged",
+ "notes": [
+  "From GM: bore 103.25 mm, stroke 92 mm, compression 10.0:1, pushrod two valves, titanium intake valves,",
+  "755 hp at 6,300 rpm, 715 lb ft at 4,400 rpm, 6,500 rpm limit. Supercharger: Eaton R2650 TVS, 2.65 litres a turn,",
+  "four-lobe twisted rotors, about 0.96 bar at 15,860 rotor rpm, which puts the belt at 2.44 rotor turns per crank turn.",
+  "The throttle is ahead of the blower; a bypass valve lets the rotors idle off boost and shuts as the pedal goes down.",
+  "Valve sizes are the LT4's 2.13 and 1.59 in; lift, timing, rod length and every pipe and silencer dimension are estimates.",
+  "The seven-speed ratios are estimates for the Tremec TR-6070 in this car.",
+  "The whine is the rotors: each turn opens eight pockets of inlet air to the boost, and boost rushes back into each one.",
+  "Measured in esrender's drive run: 936 N m, 572 kW at 6,000 rpm, 0.93 bar (GM: 969 N m, 563 kW, about 0.96 bar)."
+ ],
+ "engine": {
+  "cylinders": 8,
+  "bore": 0.10325,
+  "stroke": 0.092,
+  "rod": 0.1549,
+  "compression": 10.0,
+  "firingDeg": [
+   0.0,
+   270.0,
+   630.0,
+   540.0,
+   450.0,
+   360.0,
+   180.0,
+   90.0
+  ],
+  "bankDeg": [
+   -45,
+   45,
+   -45,
+   45,
+   -45,
+   45,
+   -45,
+   45
+  ],
+  "idleRpm": 700,
+  "redlineRpm": 6500,
+  "inertia": 0.3,
+  "friction": [
+   80000.0,
+   11.0,
+   0.0013
+  ],
+  "intakeValve": {
+   "diameter": 0.0541,
+   "lift": 0.0128,
+   "open": 4,
+   "close": 58,
+   "count": 1
+  },
+  "exhaustValve": {
+   "diameter": 0.0404,
+   "lift": 0.0138,
+   "open": 66,
+   "close": 8,
+   "count": 1
+  },
+  "portVolumeIn": 9.243555973945214e-05,
+  "portVolumeEx": 7.702963311621012e-05,
+  "sparkAdvance": 22,
+  "burnDuration": 50,
+  "afr": 11.8,
+  "combustionEfficiency": 0.71,
+  "ccvIdle": 0.08,
+  "ccvLoad": 0.02,
+  "cylinderSpread": 0.03,
+  "wallTemp": 440,
+  "overrunPops": 0.5
+ },
+ "nodes": [
+  {
+   "id": "airbox",
+   "volume": 0.014,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle",
+   "volume": 0.0006,
+   "wallTemp": 310,
+   "wallRate": 3.0
+  },
+  {
+   "id": "sc_in",
+   "volume": 0.003,
+   "wallTemp": 320,
+   "wallRate": 3.0
+  },
+  {
+   "id": "sc_out",
+   "volume": 0.007,
+   "wallTemp": 335,
+   "wallRate": 120.0
+  },
+  {
+   "id": "col_l",
+   "volume": 6e-05,
+   "wallTemp": 860,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_l_in",
+   "volume": 6e-05,
+   "wallTemp": 760,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_l_out",
+   "volume": 6e-05,
+   "wallTemp": 760,
+   "wallRate": 3.0
+  },
+  {
+   "id": "x_l",
+   "volume": 6e-05,
+   "wallTemp": 640,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_in",
+   "volume": 6e-05,
+   "wallTemp": 480,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_l_out",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_r",
+   "volume": 6e-05,
+   "wallTemp": 860,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_r_in",
+   "volume": 6e-05,
+   "wallTemp": 760,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_r_out",
+   "volume": 6e-05,
+   "wallTemp": 760,
+   "wallRate": 3.0
+  },
+  {
+   "id": "x_r",
+   "volume": 6e-05,
+   "wallTemp": 640,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_in",
+   "volume": 6e-05,
+   "wallTemp": 480,
+   "wallRate": 3.0
+  },
+  {
+   "id": "muffler_r_out",
+   "volume": 6e-05,
+   "wallTemp": 460,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet",
+   "source": "intake",
+   "position": [
+    2.2,
+    0.0,
+    0.55
+   ]
+  },
+  {
+   "id": "tail_l_0",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    0.09,
+    0.36
+   ]
+  },
+  {
+   "id": "tail_l_1",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    0.22,
+    0.36
+   ]
+  },
+  {
+   "id": "tail_r_0",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    -0.09,
+    0.36
+   ]
+  },
+  {
+   "id": "tail_r_1",
+   "source": "exhaust",
+   "position": [
+    -2.28,
+    -0.22,
+    0.36
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "airbox",
+   "to": "inlet",
+   "kind": "linear",
+   "length": 0.35,
+   "diameter": 0.11,
+   "wallTemp": 305,
+   "lining": 0.12
+  },
+  {
+   "from": "airbox",
+   "to": "pre_throttle",
+   "kind": "linear",
+   "length": 0.45,
+   "diameter": 0.1,
+   "wallTemp": 310
+  },
+  {
+   "from": "sc_out",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:4",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:5",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:6",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "sc_out",
+   "to": "in:7",
+   "kind": "linear",
+   "length": 0.2,
+   "diameter": 0.05,
+   "wallTemp": 345
+  },
+  {
+   "from": "ex:0",
+   "to": "col_l",
+   "kind": "nonlinear",
+   "length": 0.18,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:2",
+   "to": "col_l",
+   "kind": "nonlinear",
+   "length": 0.25,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:4",
+   "to": "col_l",
+   "kind": "nonlinear",
+   "length": 0.32,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:6",
+   "to": "col_l",
+   "kind": "nonlinear",
+   "length": 0.39,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "cat_l_in",
+   "to": "cat_l_out",
+   "kind": "nonlinear",
+   "length": 0.15,
+   "diameter": 0.072,
+   "wallTemp": 760,
+   "lining": 0.06
+  },
+  {
+   "from": "col_l",
+   "to": "cat_l_in",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.064,
+   "wallTemp": 800
+  },
+  {
+   "from": "cat_l_out",
+   "to": "x_l",
+   "kind": "nonlinear",
+   "length": 1.3,
+   "diameter": 0.0635,
+   "wallTemp": 680,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "x_l",
+   "to": "muffler_l_in",
+   "kind": "nonlinear",
+   "length": 1.15,
+   "diameter": 0.0635,
+   "wallTemp": 560
+  },
+  {
+   "from": "muffler_l_in",
+   "to": "muffler_l_out",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.115,
+   "wallTemp": 470,
+   "lining": 0.12
+  },
+  {
+   "from": "muffler_l_out",
+   "to": "tail_l_0",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.09,
+   "wallTemp": 440,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "muffler_l_out",
+   "to": "tail_l_1",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.09,
+   "wallTemp": 440,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "ex:1",
+   "to": "col_r",
+   "kind": "nonlinear",
+   "length": 0.18,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:3",
+   "to": "col_r",
+   "kind": "nonlinear",
+   "length": 0.25,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:5",
+   "to": "col_r",
+   "kind": "nonlinear",
+   "length": 0.32,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "ex:7",
+   "to": "col_r",
+   "kind": "nonlinear",
+   "length": 0.39,
+   "diameter": 0.044,
+   "wallTemp": 880
+  },
+  {
+   "from": "cat_r_in",
+   "to": "cat_r_out",
+   "kind": "nonlinear",
+   "length": 0.15,
+   "diameter": 0.072,
+   "wallTemp": 760,
+   "lining": 0.06
+  },
+  {
+   "from": "col_r",
+   "to": "cat_r_in",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.064,
+   "wallTemp": 800
+  },
+  {
+   "from": "cat_r_out",
+   "to": "x_r",
+   "kind": "nonlinear",
+   "length": 1.3,
+   "diameter": 0.0635,
+   "wallTemp": 680,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "x_r",
+   "to": "muffler_r_in",
+   "kind": "nonlinear",
+   "length": 1.15,
+   "diameter": 0.0635,
+   "wallTemp": 560
+  },
+  {
+   "from": "muffler_r_in",
+   "to": "muffler_r_out",
+   "kind": "nonlinear",
+   "length": 0.55,
+   "diameter": 0.115,
+   "wallTemp": 470,
+   "lining": 0.12
+  },
+  {
+   "from": "muffler_r_out",
+   "to": "tail_r_0",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.09,
+   "wallTemp": 440,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "muffler_r_out",
+   "to": "tail_r_1",
+   "kind": "nonlinear",
+   "length": 0.12,
+   "diameter": 0.09,
+   "wallTemp": 440,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "x_l",
+   "to": "x_r",
+   "kind": "nonlinear",
+   "length": 0.2,
+   "diameter": 0.0635,
+   "wallTemp": 640
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "pre_throttle",
+   "to": "sc_in",
+   "area": 0.00708821842466197,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "bypass",
+   "from": "sc_out",
+   "to": "sc_in",
+   "area": 0.0026420794216690164
+  }
+ ],
+ "supercharger": {
+  "from": "sc_in",
+  "to": "sc_out",
+  "displacement": 0.00265,
+  "driveRatio": 2.44,
+  "lobes": 4,
+  "leakArea": 0.00072,
+  "efficiency": 0.68,
+  "whineLevel": 1.2
+ },
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   378.0,
+   576.0,
+   819.0,
+   1125.0,
+   1530.0,
+   2070.0,
+   2700.0,
+   3510.0,
+   4500.0,
+   5760.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 1.0,
+  "slapLevel": 1.0,
+  "valveLevel": 1.2,
+  "position": [
+   1.3,
+   0.0,
+   0.62
+  ],
+  "bayLowpassHz": 2200,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Chevrolet Corvette ZR1 (C7)",
+  "mass": 1675,
+  "gears": [
+   2.29,
+   1.61,
+   1.21,
+   1.0,
+   0.85,
+   0.69,
+   0.57
+  ],
+  "finalDrive": 3.42,
+  "tyreRadius": 0.338,
+  "cda": 0.78,
+  "crr": 0.013,
+  "clutchTorque": 1150,
+  "length": 4.49,
+  "width": 1.97,
+  "grip": 1.15,
+  "drivenFraction": 0.5,
+  "wheelInertia": 3.6,
+  "source": "GM press data for the 2019 ZR1"
+ },
+ "cellScale": 1.0,
+ "outputGainDb": -16
+}

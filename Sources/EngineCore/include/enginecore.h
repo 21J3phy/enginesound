@@ -63,7 +63,7 @@ void es_set_engine(ESEngine *e, const ESEngineSpec *spec);
 #define ES_EXHAUST_PORT(cyl) (2000 + (cyl))
 enum { ES_SRC_EXHAUST = 0, ES_SRC_INTAKE = 1, ES_SRC_MECHANICAL = 2 };
 enum { ES_PIPE_NONLINEAR = 0, ES_PIPE_LINEAR = 1 };   // Nonlinear section (finite volume) or Linear section (travelling waves)
-enum { ES_ORIFICE_FIXED = 0, ES_ORIFICE_THROTTLE = 1, ES_ORIFICE_WASTEGATE = 2, ES_ORIFICE_BLOWOFF = 3 };
+enum { ES_ORIFICE_FIXED = 0, ES_ORIFICE_THROTTLE = 1, ES_ORIFICE_WASTEGATE = 2, ES_ORIFICE_BLOWOFF = 3, ES_ORIFICE_BYPASS = 4 };
 // Flow noise source groups, each with one Source gain.
 enum { ES_NOISE_NONE = -1, ES_NOISE_EXHAUST_VALVES = 0, ES_NOISE_EXHAUST_RESTRICTIONS = 1, ES_NOISE_THROTTLE_INTAKE = 2,
        ES_NOISE_BOOST_VALVES = 3, ES_NOISE_TAILPIPE_JET = 4, ES_NOISE_GROUPS = 5 };
@@ -88,8 +88,30 @@ typedef struct {
     float inertia;                  // kg m2
     float wastegate_pa;             // boost (gauge) at which the wastegate opens
     float efficiency;               // combined
+    // The compressor with the air in its inlet and diffuser given mass (0 = the older model, where the flow follows the
+    // pressure difference at once). Its pressure rise then follows a measured-style map: highest at the surge line and
+    // lower at both less and more flow. Shut the throttle at boost with nowhere for the air to go and the flow stalls,
+    // reverses and recovers again and again: compressor surge, the flutter.
+    float duct_length, duct_area;   // m, m2: inducer, wheel passages and diffuser taken together as one slug of air
+    float surge_flow;               // flow coefficient at the surge line, mass flow / (rho U D^2) (0 = 0.06)
+    float choke_ratio;              // flow at choke over flow at the surge line (0 = 3.2)
+    float work_coef;                // ideal pressure rise at the surge line as a share of U^2 (0 = 0.5)
 } ESTurboSpec;
 void es_set_turbo(ESEngine *e, const ESTurboSpec *spec);
+
+// A supercharger driven from the crank by a belt: a Roots or twin-screw blower, whose rotors move a fixed volume of air
+// per turn. The air is pushed in at the outlet's pressure as each pocket opens, which is the whine. A bypass orifice
+// (kind ES_ORIFICE_BYPASS) between outlet and inlet is held open at part throttle and closes as the pedal goes down.
+typedef struct {
+    int from, to;                   // the inlet (usually after the throttle) and the outlet (the plenum under the rotors)
+    float displacement;             // m3 of air moved per rotor turn
+    float drive_ratio;              // rotor turns per crank turn
+    int lobes;                      // per rotor; each turn opens twice this many pockets to the outlet
+    float leak_area;                // m2, the clearances air leaks back through
+    float efficiency;               // adiabatic
+    float whine_level;              // the rotor case's own whine in the Mechanical source (1 = default)
+} ESSuperchargerSpec;
+void es_set_supercharger(ESEngine *e, const ESSuperchargerSpec *spec);
 
 #define ES_MAX_MODES 16
 typedef struct {
@@ -125,8 +147,9 @@ typedef struct {
     float crank_deg;         // 0..720, 0 = cylinder 1 at firing top dead centre
     float speed_mps;         // car speed
     float manifold_pa;       // absolute pressure after the throttle
-    float boost_pa;          // gauge pressure before the throttle (0 without Forced induction)
-    float turbo_rpm;
+    float boost_pa;          // gauge pressure the compressor delivers (0 without Forced induction)
+    float turbo_rpm;         // turbocharger shaft, or supercharger rotor
+    float surge;             // 0..1, how deep the compressor is in surge
     float torque_nm;         // crank torque averaged over the last engine cycle
     float power_w;
     float throttle_eff;      // throttle opening after idle control, 0..1

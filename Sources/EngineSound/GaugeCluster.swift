@@ -22,9 +22,9 @@ struct GaugeCluster: View {
             .frame(maxHeight: .infinity)
 
             HStack(spacing: 10) {
-                BarGauge(title: "Manifold", unit: "bar", maximum: info.forcedInduction ? 2.5 : 1.25, mark: 1, tint: Theme.intake, live: live) { $0.telemetry.manifoldBar }
+                BarGauge(title: "Manifold", unit: "bar", maximum: info.forcedInduction ? max(2.5, (info.maxBoostBar + 1.5).rounded(.up)) : 1.25, mark: 1, tint: Theme.intake, live: live) { $0.telemetry.manifoldBar }
                 if info.forcedInduction {
-                    BarGauge(title: "Boost", unit: "bar", maximum: 1.5, mark: nil, tint: Theme.accent, live: live) { $0.telemetry.boostBar }
+                    BarGauge(title: "Boost", unit: "bar", maximum: max(1.5, (info.maxBoostBar + 0.5).rounded(.up)), mark: nil, tint: Theme.accent, live: live) { $0.telemetry.boostBar }
                 }
                 Readout(title: "Torque", unit: "N·m", live: live) { String(format: "%.0f", $0.shown.torqueNm) }
                 Readout(title: "Power", unit: "kW", live: live) { String(format: "%.0f", $0.shown.powerKw) }
