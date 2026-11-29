@@ -50,6 +50,7 @@
 typedef struct { uint32_t s; } Rng;
 static inline float rng_uniform(Rng *r) { r->s ^= r->s << 13; r->s ^= r->s >> 17; r->s ^= r->s << 5; return (float)(r->s >> 8) * (1.0f / 8388608.0f) - 1.0f; }  // -1..1
 static inline float rng_normal(Rng *r) { return (rng_uniform(r) + rng_uniform(r) + rng_uniform(r)) * 1.0f; }   // sd about 1
+static float ignite_rate = 30;      // afterburn: chance per second of lighting at 1,250 K (ES_IGNITE overrides, development)
 static int knock_off; static float knock_k = 3;       // the knock delay correlation scaled 3x: with it the S2000 (11:1, the most knock-prone design here) runs at full advance above 5,500 rpm and is knock-limited below, as such engines are
 static inline float knock(Rng *r) { float k = 1 + 0.3f * rng_normal(r); return knock_off ? 1.0f : k > 0.2f ? k : 0.2f; }   // strength of one knock, about 1
 
@@ -84,7 +85,7 @@ typedef struct {
     float accL[4], accR[4];             // mass, energy, unburned air and unburned fuel this pipe took from its two nodes this step (pipes may run on
                                         // different threads, so they do not touch the nodes themselves)
     float q_now, klin;                  // volume velocity at an open end; damping rate of a lined finite-volume pipe
-    int exh; float burn_t; Rng arng;    // on the exhaust side; burning now (seconds left); its own chance of lighting
+    int exh; float burn_t; Rng arng; int nign;    // on the exhaust side; burning now (seconds left); its own chance of lighting
     double mout, mL, mR;
     float *cf, *cu, *gf, *gu;           // Nonlinear section: unburned air and unburned fuel, cell by cell, and their face fluxes
     float inLf, inLu, inRf, inRu;       // make-up of gas entering at the left and right ends this sub-step
@@ -404,7 +405,7 @@ int es_finalize(ESEngine *e) {
           if (best == 0) e->mine[e->nmine++] = order[i]; else { struct Worker *w = &e->workers[best - 1]; w->pipes[w->n++] = order[i]; }
       } }
     for (int w = 0; w < e->nworkers; w++) { e->workers[w].wake = dispatch_semaphore_create(0); e->workers[w].start_epoch = atomic_load(&e->epoch); pthread_create(&e->workers[w].th, NULL, worker_main, &e->workers[w]); }
-    e->dbg_off = getenv("ES_OFF") ? atoi(getenv("ES_OFF")) : 0; knock_off = e->dbg_off & 8; if (getenv("ES_KNOCK_K")) knock_k = atof(getenv("ES_KNOCK_K")); e->dbg_trace = getenv("ES_TRACE") != NULL; e->dbg_dump = getenv("ES_DUMP") ? (long)(atof(getenv("ES_DUMP")) * e->cfg.solver_rate) : 0;
+    e->dbg_off = getenv("ES_OFF") ? atoi(getenv("ES_OFF")) : 0; knock_off = e->dbg_off & 8; if (getenv("ES_KNOCK_K")) knock_k = atof(getenv("ES_KNOCK_K")); if (getenv("ES_IGNITE")) ignite_rate = atof(getenv("ES_IGNITE")); e->dbg_trace = getenv("ES_TRACE") != NULL; e->dbg_dump = getenv("ES_DUMP") ? (long)(atof(getenv("ES_DUMP")) * e->cfg.solver_rate) : 0;
     e->finalized = 1; e->err[0] = 0;
     return 0;
 }
@@ -621,8 +622,11 @@ static void fv_step(ESEngine *e, Pipe *P) {
         }
         if (!any) P->burn_t = 0;
         else if (lit) P->burn_t -= e->dt;
-        else if (hot > 950.0f) { float rate = 900.0f * (hot - 950.0f) / 300.0f; if (rate > 2500) rate = 2500;
-            if (rng_uniform(&P->arng) > 1 - 2 * rate * e->dt * 40) P->burn_t = 0.004f; }
+        // How soon it lights: a chance per second that grows with how hot the gas is, about 30 per second at 1,250 K. So a
+        // charge often travels on unlit and gathers with the next ones before something sets it off: many small pops and a
+        // few big bangs, not the same small pop every time.
+        else if (hot > 950.0f) { float rate = ignite_rate * (hot - 950.0f) / 300.0f; if (rate > 3 * ignite_rate) rate = 3 * ignite_rate;
+            if (0.5f * (rng_uniform(&P->arng) + 1) < rate * e->dt) { P->burn_t = 0.004f; P->nign++; } }
     }
     P->fresh = P->cf[n + 1]; P->fuel = P->cu[n + 1];      // the pipe's make-up as read from outside: what is leaving at its far end
     if (P->to_outlet >= 0) { e->outlets[P->to_outlet].sig = RHO_ATM * (P->q_now - P->q_prev) / e->dt * (1.0f / (4 * PI_F)); P->q_prev = P->q_now; }
@@ -895,6 +899,15 @@ static void solver_step(ESEngine *e) {
             int limit_cut = pcut > 0 && u01 < pcut;
             int spark_cut = (limit_cut && s->overrun_pops > 0) || 0.5f * (rng_uniform(&C->rng) + 1) < e->c_spark_cut;
             int fuel_on = ign && !e->fuel_cut && !(limit_cut && s->overrun_pops <= 0);
+            // Overrun crackle, as a sports engine computer's pops-and-bangs map makes it: most cylinders get no fuel and pump
+            // air into the exhaust; a few, at random and in bursts, get a charge. Rare outside a burst, frequent within one,
+            // fading as the crackle period runs out. That fuel lights in the hot exhaust with the air the others pumped.
+            if (e->pop_timer > 0 && fuel_on) {
+                float k = e->pop_total > 0 ? e->pop_timer / e->pop_total : 0, u = 0.5f * (rng_uniform(&e->prng) + 1);
+                if (e->pop_burst) { if (u > 0.70f) e->pop_burst = 0; } else if (u < 0.05f * s->overrun_pops * (0.3f + 0.7f * k)) e->pop_burst = 1;
+                float pf = e->pop_burst ? 0.55f : 0.10f * s->overrun_pops * (0.3f + 0.7f * k);
+                if (0.5f * (rng_uniform(&C->rng) + 1) > pf) fuel_on = 0;
+            }
             if (fuel_on) {
                 if (s->carburettor) { inj = air / s->afr; if (air > C->air_last) inj += 0.9f * X * (air - C->air_last) / s->afr; }
                 else {
@@ -927,15 +940,13 @@ static void solver_step(ESEngine *e) {
             if (C->burn_len < 25) C->burn_len = 25;
             float hf = C->heat_factor * (1 + sig * rng_normal(&C->rng)); if (hf < 0.15f) hf = 0.15f; if (hf > 1.5f) hf = 1.5f;
             int fire = ign && !spark_cut && fuelm > 0;
-            if (e->pop_timer > 0 && fire) {
-                // Overrun crackle: every cylinder fires very late, so its burn is still going when the exhaust valve opens and
-                // what is left lights up in the hot exhaust. Now and then, in bursts, a charge fails to light at all and goes out
-                // whole: the bigger bangs. It all fades as the crackle period runs out.
-                float k = e->pop_total > 0 ? e->pop_timer / e->pop_total : 0, u = 0.5f * (rng_uniform(&e->prng) + 1);
-                if (e->pop_burst) { if (u > 0.65f) e->pop_burst = 0; } else if (u < 0.08f * s->overrun_pops * (0.35f + 0.65f * k)) e->pop_burst = 1;
+            if (e->pop_timer > 0 && fire && arrive > 0) {
+                // One of the few given fuel on overrun: its spark is held very late, so the burn is still going as the exhaust
+                // valve opens and what is left goes on burning in the pipe; a little under half the time it is skipped, and the
+                // whole charge goes out to light where it meets hot gas and air: the big bangs.
                 float w = 0.5f * (rng_uniform(&C->rng) + 1);
-                adv = -12 - 22 * u01 * (0.4f + 0.6f * k); C->burn_len = 55 + 45 * u01; hf *= 0.3f + 0.9f * w; burnable = 1;
-                if (e->pop_burst && w < 0.5f) fire = 0;
+                adv = -15 - 25 * u01; C->burn_len = 60 + 40 * u01; hf *= 0.4f + 0.8f * w; burnable = 1;
+                if (w < 0.45f) fire = 0;
             }
             float use = fuelm < air / AFR_ST ? fuelm : air / AFR_ST;       // the fuel that can burn, limited by fuel or by air
             float b = burnable * (hf < 1 ? hf : 1);
@@ -1022,8 +1033,8 @@ static void solver_step(ESEngine *e) {
         float fb = n->fuel < n->fresh / AFR_ST ? n->fuel : n->fresh / AFR_ST;      // fuel that has the air to burn
         if (e->exh_node[i] && fb > 0.005f && n->T > 950.0f && !(e->dbg_off & 1)) {
             // Unburned fuel and air together in a hot exhaust passage light up: a pop. It catches at random, quicker the hotter it is.
-            float rate = 900.0f * (n->T - 950.0f) / 300.0f; if (rate > 2500) rate = 2500;
-            if (rng_uniform(&e->prng) > 1 - 2 * rate * dt * 40) n->burning_ = 0.004f;
+            float rate = ignite_rate * (n->T - 950.0f) / 300.0f; if (rate > 3 * ignite_rate) rate = 3 * ignite_rate;
+            if (n->burning_ <= 0 && 0.5f * (rng_uniform(&e->prng) + 1) < rate * dt) n->burning_ = 0.004f;
             if (n->burning_ > 0) { n->burning_ -= dt; float burn = fb * (1 - expf(-dt * 1500.0f));
                 n->dE += n->m * burn * LHV * 0.6f; n->fuel -= burn; n->fresh -= burn * AFR_ST; if (n->fresh < 0) n->fresh = 0; }
         } else n->burning_ = 0;
@@ -1123,8 +1134,11 @@ static void control_step(ESEngine *e, float dtc) {
     e->fuel_cut = rpm > s->redline_rpm + 250;      // the limiter itself works cylinder by cylinder (see the charge); this is the last resort
     // Lifting off. A carburettor goes on feeding fuel. An injected engine cuts it, but a sports car first keeps firing
     // for a moment with the spark held far back and a little air let past the throttle: that is the crackle.
-    if (e->thr_was > 0.3f && e->s_thr < 0.05f && rpm > itarget + 1800 && s->overrun_pops > 0) { e->pop_timer = e->pop_total = 0.6f + 1.6f * s->overrun_pops; e->pop_burst = 0; }
-    if (e->s_thr > 0.05f) e->thr_was += (e->s_thr - e->thr_was) * 0.2f; else if (e->pop_timer <= 0) e->thr_was *= 0.98f;
+    if (e->thr_was > 0.3f && e->s_thr < 0.05f && rpm > itarget + 1800 && s->overrun_pops > 0) { e->pop_timer = e->pop_total = 0.6f + 1.6f * s->overrun_pops; e->pop_burst = 0; e->thr_was = 0; }   // once per closing; the next blip re-arms it
+    // How far the pedal has been open lately: the highest it reached, fading over about half a second. A driver eases
+    // off over a tenth of a second or so, and a downshift blip closes over tens of milliseconds; a plain follower would
+    // have come down with the pedal and the crackle would never start.
+    if (e->s_thr > e->thr_was) e->thr_was = e->s_thr; else if (e->pop_timer <= 0) e->thr_was -= e->thr_was * dtc / 0.5f;
     if (e->pop_timer > 0) { e->pop_timer -= dtc; if (rpm < itarget + 600 || e->s_thr > 0.05f) e->pop_timer = 0; }
     // Overrun. The engine computer does not cut the fuel the moment the pedal comes up: it first winds the spark back so the
     // torque fades without a jolt (the burble of a lift-off), and only after most of a second cuts the fuel. It gives the
@@ -1139,7 +1153,9 @@ static void control_step(ESEngine *e, float dtc) {
                    ? 24.0f * e->closed_t / 0.7f : 0.0f;
     if (want_ret > 24.0f) want_ret = 24.0f;
     e->decel_retard += (want_ret - e->decel_retard) * (1 - expf(-dtc / (want_ret > e->decel_retard ? 0.08f : 0.02f)));
-    if (e->pop_timer > 0 && e->thr_area_frac < 0.035f) e->thr_area_frac = 0.035f;
+    // During the crackle the computer opens the throttle a little, so the late burns have air: a few times the idle air,
+    // not more, or when the crackle ends near idle the cylinders get their fuel back with the intake full and the engine surges.
+    { float pf_ = 4 * (e->idle_air > 0.001f ? e->idle_air : 0.001f); if (e->pop_timer > 0 && e->thr_area_frac < pf_) e->thr_area_frac = pf_; }
     // The throttle never shuts completely: its stop, and the computer holding a little air in while the engine runs down from
     // speed (the dashpot), keep gas moving through the cylinders. Without it they would only breathe their own exhaust.
     // It matters only while the fuel is cut, when the air makes no torque; once the fuel is back the idle control has the air.
@@ -1180,6 +1196,9 @@ static void control_step(ESEngine *e, float dtc) {
           for (int i = 0; i < e->npipes; i++) { Pipe *P = &e->pipes[i]; if (P->kind != ES_PIPE_NONLINEAR && P->to_outlet < 0) fprintf(stderr, "lin%d in %.6f out %.6f Pm %.0f Tm %.0f rho %.3f ", i, P->mL, P->mR, P->Pm, P->Tm, P->rho); }
           fprintf(stderr, "Tivc %.0f pivc %.0f kint %.2f kr %.1f ", e->cyl[0].T_ivc, e->cyl[0].p_ivc, e->cyl[0].knock_int, e->cyl[0].kr); fprintf(stderr, "mass held %.6f out-at-inlets %.6f out-at-tails %.6f thr %.6f ivalve %.6f evalve %.6f ", inv, mo_in, mo_ex, e->m_thr, e->m_ivalve, e->m_evalve); }
         fprintf(stderr, "nodesrms"); for (int k = 0; k < e->nuser; k++) fprintf(stderr, " %.0f", sqrtf(e->dbg_pv[k] > 0 ? e->dbg_pv[k] : 0)); fprintf(stderr, " ");
+        { int ni = 0; float fumax = 0, tmax = 0; for (int i = 0; i < e->npipes; i++) { Pipe *P = &e->pipes[i]; ni += P->nign; if (P->kind == ES_PIPE_NONLINEAR && P->exh) for (int c = 2; c < P->n + 2; c++) { if (P->cu[c] > fumax) fumax = P->cu[c]; float u = P->mo[c] / P->r[c], T = GM1 * (P->e[c] - 0.5f * P->mo[c] * u) / (P->r[c] * RG); if (T > tmax) tmax = T; } }
+          fprintf(stderr, "ign %d fuelmax %.4f Tmax %.0f ", ni, fumax, tmax); }
+        fprintf(stderr, "clutch %.2f tcl %.0f gear %d gbw %.1f wheel %.1f ", e->c_clutch, e->clutch_torque_now, e->c_gear, e->gb_w, e->wheel_w);
         fprintf(stderr, "backstops %d ", e->backstops);
         fprintf(stderr, "lim env %.3g gain %.3g  ", e->lim_env, e->lim_gain); fprintf(stderr, "tr %.2f rpm %.0f cut %d ovr %d pop %.2f ret %.1f thr %.4f idle_int %.4f trim %+.3f cyl0 fresh %.2f fuel %.4f q %.0f film %.2e map %.2f\n",
                 e->step_count * e->dt, rpm, e->fuel_cut, e->overrun_cut, e->pop_timer, e->decel_retard, e->thr_area_frac, e->idle_int, e->lam_trim,
