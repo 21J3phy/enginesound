@@ -40,6 +40,8 @@ struct DrivingControls {
     private(set) var sparkCut = 0.0
 
     private(set) var throttle = 0.0
+    /// The driver's own throttle, without the gearbox's blip: what the clutch's pulling-away rule answers to.
+    private var driverThrottle = 0.0
     private(set) var brake = 0.0
     /// 0 engaged, 1 pedal fully down.
     private(set) var clutch = 0.0
@@ -68,6 +70,7 @@ struct DrivingControls {
     private var blip = 0.0
     private var lastRpm = 0.0
     private var lastIdle = 800.0
+    private var lastSpeed = 0.0
 
     /// A foot never presses a pedal the same way twice: each press and each release takes its own time.
     private var footRise = 0.15
@@ -113,7 +116,8 @@ struct DrivingControls {
             if target < from, predicted > redlineRpm - 100 { gearRefused = 1; return }
             gear = from
             // no blip when the lower gear wants barely more than idle: the clutch simply takes up the difference
-            paddle = PaddleShift(target: target, up: target > from, targetRpm: predicted < lastIdle * 1.6 ? 0 : predicted)
+            // ... nor at walking pace, where the clutch will stay open and there is nothing to match
+            paddle = PaddleShift(target: target, up: target > from, targetRpm: predicted < lastIdle * 1.6 || lastSpeed < 12 ? 0 : predicted)
             return
         }
         if autoClutch || paddles {
@@ -135,6 +139,7 @@ struct DrivingControls {
 
         lastRpm = rpm
         lastIdle = idleRpm
+        lastSpeed = speedKmh
         let keyTarget = input.throttleKey ? (input.halfThrottle ? 0.5 : 1.0) : 0.0
         if input.throttleKey != wasPressed {
             if input.throttleKey { footRise = Double.random(in: 0.09...0.22, using: &generator) }
@@ -172,11 +177,12 @@ struct DrivingControls {
             } else if p.up && p.elapsed < 0.03 {
                 cutTarget = 1
             }
-            if p.engaged && (speedKmh < 5 || rpm < idleRpm * 1.15) {
+            if p.engaged && (speedKmh < 12 || rpm < idleRpm * 1.15 || (!p.up && p.targetRpm > 0 && p.targetRpm < idleRpm * 1.3)) {
                 // Nearly stopped: the gearbox hands the clutch back to its pulling-away rule rather than clamp it shut.
                 paddle = nil
                 paddleShifting = false
                 cutTarget = 0
+                pullingAway = true
             } else {
                 paddle = p.engaged && autoPedal < 0.03 ? nil : p
                 pullingAway = false
@@ -200,8 +206,8 @@ struct DrivingControls {
                 if pullingAway {
                     // The clutch bites as the throttle opens and the engine pulls clear of idle; with more throttle
                     // it is let in over a wider range of speed, so a hard start slips the clutch at higher revs.
-                    let range = idleRpm * (0.5 + 0.8 * throttle)
-                    let bite = clamp01(throttle * 4) * clamp01((rpm - idleRpm * 1.05) / max(range, 1))
+                    let range = idleRpm * (0.5 + 0.8 * driverThrottle)
+                    let bite = clamp01(driverThrottle * 4) * clamp01((rpm - idleRpm * 1.05) / max(range, 1))
                     pedalTarget = 1 - bite
                     if bite >= 1, autoPedal < 0.02 { pullingAway = false }
                 }
@@ -225,6 +231,7 @@ struct DrivingControls {
 
         lift = approach(lift, lifting ? 1 : 0, rise: dt / 0.04, fall: dt / 0.06)
         throttle = max(clamp01(keyThrottle + footSway), clamp01(input.steadyThrottle)) * (1 - lift)
+        driverThrottle = throttle
         throttle = max(throttle, blip)
 
         let braking = input.brakeKey || input.brakeButton
