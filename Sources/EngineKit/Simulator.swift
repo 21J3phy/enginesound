@@ -64,6 +64,8 @@ public final class Simulator {
     public func setRoadReflection(_ on: Bool) { es_set_road_reflection(core, on ? 1 : 0) }
     /// false: two ears at the Listening position. true: a phone or camera microphone there.
     public func setMicrophone(_ on: Bool) { es_set_microphone(core, on ? 1 : 0) }
+    /// Share of cylinders whose spark is cut, 0...1: a paddle-shift gearbox's torque cut during an upshift.
+    public func setSparkCut(_ share: Double) { es_set_spark_cut(core, Float(min(max(share, 0), 1))) }
 
     public func telemetry() -> Telemetry {
         var t = ESTelemetry()

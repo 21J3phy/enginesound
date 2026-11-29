@@ -117,11 +117,13 @@ def mech(d, pos, combustion=1.0, slap=1.0, valve=1.0, bay=2500, fan=None, scale=
     d["mechanical"] = m
 
 
-def car(d, name, mass, gears, final, tyre, cda, crr, clutch, length, width, grip=1.0, driven=0.55, wheel_inertia=2.5, source=None):
+def car(d, name, mass, gears, final, tyre, cda, crr, clutch, length, width, grip=1.0, driven=0.55, wheel_inertia=2.5, source=None, gearbox=None):
     d["car"] = dict(name=name, mass=mass, gears=gears, finalDrive=final, tyreRadius=tyre, cda=cda, crr=crr, clutchTorque=clutch,
                     length=length, width=width, grip=grip, drivenFraction=driven, wheelInertia=wheel_inertia)
     if source:
         d["car"]["source"] = source
+    if gearbox:
+        d["car"]["gearbox"] = gearbox
 
 
 def exhaust_nonlinear(d):
@@ -161,7 +163,7 @@ def vw1300():
                 "Every pipe length and bore, the silencer's inside and the valve lift are estimates: none is published.",
                 "Compared by measurement with two real recordings at idle."],
                4, 0.077, 0.069, 0.137, 7.5, firing_from_order([1, 4, 3, 2]), [90, 90, -90, -90], 880, 4800, 0.16, [70e3, 16.0, 0.0018],
-               (0.0355, 0.0082, 7.5, 37, 1), (0.032, 0.0080, 44.5, 4, 1), spark=24, burn=62, afr=12.8, eff=0.70,
+               (0.0355, 0.0082, 7.5, 37, 1), (0.032, 0.0080, 44.5, 4, 1), spark=24, burn=62, afr=12.8, eff=0.6565,
                ccv=(0.14, 0.035), spread=0.05, wall=440, carburettor=True)
     # intake: oil-bath air cleaner -> one small carburettor -> long centre riser and cross tube -> two end castings
     node(d, "aircleaner", 0.0030, 320)
@@ -199,7 +201,7 @@ def sr500():
                 "Valve lift, the header and the silencer are estimates.",
                 "No openly licensed recording of a 500 cc single was found, so this one has not been compared with a real bike."],
                1, 0.087, 0.084, 0.1452, 9.0, [0], [0], 1100, 7000, 0.035, [60e3, 14.0, 0.0012],
-               (0.047, 0.0094, 30, 62, 1), (0.039, 0.0094, 62, 30, 1), spark=30, burn=52, eff=0.70, ccv=(0.10, 0.03), spread=0.0, carburettor=True)
+               (0.047, 0.0094, 30, 62, 1), (0.039, 0.0094, 62, 30, 1), spark=30, burn=52, eff=0.7843, ccv=(0.10, 0.03), spread=0.0, carburettor=True)
     node(d, "airbox", 0.0040, 310)
     outlet(d, "inlet", "intake", [-0.25, 0.0, 0.75])
     pipe(d, "airbox", "inlet", 0.08, 0.050, 305, lining=0.18)
@@ -222,10 +224,13 @@ def s2000():
     d = engine("Honda S2000", "AP1, 1999 to 2003. F20C, 1997 cc twin-cam inline four, 240 hp at 8,300 rpm.", "Inline four",
                ["From Honda's own papers and press data: bore, stroke, compression, valve sizes, throttle, manifold volume, catalyst, gear ratios, weight.",
                 "The cam changes profile at 5,850 rpm (VTEC). High-cam lift and timing are from an owners' reference; the low cam's timing is an estimate.",
+                "Below the change one intake valve of each pair barely opens (Honda's swirl lobe); the low cam's lift is set to give the same total area.",
                 "Pipe lengths and silencer volumes are estimates: Honda does not publish them.",
                 "The openly licensed S2000 clips are a modified car and an engine-bay microphone, so this car is matched to its specifications, not to a recording."],
                4, 0.087, 0.084, 0.153, 11.0, firing_from_order([1, 3, 4, 2]), [0, 0, 0, 0], 850, 9000, 0.15, [75e3, 9.0, 0.0011],
-               (0.036, 0.0080, 0, 25, 2), (0.031, 0.0078, 30, -5, 2), spark=30, burn=50, eff=0.83, ccv=(0.08, 0.02),
+               # Low cam: the two intake valves have different lobes for swirl, one about 8 mm and one only about 3 mm. Both are
+               # given 5.3 mm here, which opens the same total area.
+               (0.036, 0.0053, 0, 25, 2), (0.031, 0.0078, 30, -5, 2), spark=30, burn=50, eff=0.9208, ccv=(0.08, 0.02),
                high_cam=dict(switchRpm=5850, intakeLift=0.01215, intakeOpen=25.5, intakeClose=41.5, exhaustLift=0.0111, exhaustOpen=41.5, exhaustClose=21.5))
     node(d, "airbox", 0.0055, 310); node(d, "pre_throttle", 0.0003, 310); node(d, "plenum", 0.0012, 320)
     outlet(d, "inlet", "intake", [1.75, 0.0, 0.62])
@@ -264,7 +269,7 @@ def mustang():
                 "Each bank fires at uneven gaps into its own manifold, and the crossover mixes the banks only partly: that is the burble.",
                 "Exhaust set as in the car's Normal mode. The openly licensed clips have music over them or are a Mach 1, so matching is by band balance only."],
                8, 0.0930, 0.0927, 0.1507, 12.0, firing_from_order([1, 5, 4, 8, 6, 3, 7, 2]), [45] * 4 + [-45] * 4, 700, 7500, 0.28, [70e3, 10.0, 0.0012],
-               (0.0377, 0.0140, 5, 45, 2), (0.0320, 0.0140, 45, 5, 2), spark=28, burn=52, eff=0.78, ccv=(0.09, 0.02), spread=0.03, pops=0.35)
+               (0.0377, 0.0140, 5, 45, 2), (0.0320, 0.0140, 45, 5, 2), spark=28, burn=52, eff=0.8839, ccv=(0.09, 0.02), spread=0.03, pops=0.35)
     node(d, "airbox", 0.010, 310); node(d, "pre_throttle", 0.0004, 310); node(d, "plenum", 0.0055, 320)
     outlet(d, "inlet", "intake", [1.95, 0.45, 0.70])
     pipe(d, "airbox", "inlet", 0.25, 0.10, 305, lining=0.18); pipe(d, "airbox", "pre_throttle", 0.40, 0.10, 310)
@@ -324,9 +329,9 @@ def svj(variant="stock"):
                 "Twelve 720 mm primaries of 44 mm bore, equal to the millimetre. Each bank's six meet in a collector, and both banks' 350 mm",
                 "secondaries meet again in one: every pulse arrives 60 degrees of crank after the last, so the exhaust sings at six times",
                 "crank speed (850 Hz at 8,500 rpm) with the low burbling orders of unequal headers almost gone.",
-                "Then 300 mm of 110 mm pipe and two short tips. No catalysts, no silencer."] if equal else []),
+                "Then 300 mm of 110 mm pipe and two 610 mm tips of 85 mm bore. No catalysts, no silencer."] if equal else []),
                12, 0.0950, 0.0764, 0.1453, 11.8, firing_from_order([1, 12, 4, 9, 2, 11, 6, 7, 3, 10, 5, 8]), [30] * 6 + [-30] * 6, 900, 8700, 0.14,
-               [80e3, 8.5, 0.0010], (0.037, 0.0115, -2, 92, 2), (0.031, 0.0105, 86, 0, 2), spark=30, burn=48, eff=0.80, ccv=(0.04, 0.02), spread=0.03, pops=1.0,
+               [80e3, 8.5, 0.0010], (0.037, 0.0115, -2, 92, 2), (0.031, 0.0105, 86, 0, 2), spark=30, burn=48, eff=0.9052, ccv=(0.04, 0.02), spread=0.03, pops=1.0,
                # Variable valve timing: parked with almost no overlap at idle, swung to the full-power timing once the engine is working
                high_cam=dict(switchRpm=2300, intakeLift=0.0115, intakeOpen=28, intakeClose=66, exhaustLift=0.0105, exhaustOpen=62, exhaustClose=26))
     node(d, "plenum", 0.013, 325)                                                   # one housing over the vee
@@ -347,8 +352,10 @@ def svj(variant="stock"):
             pipe(d, "col_" + bank, "merge", 0.35, 0.076, 800)
         junction(d, "split", 680)
         pipe(d, "merge", "split", 0.30, 0.110, 720)
-        tail(d, "split", "tail_r", [-2.30, -0.29, 0.60], 0.18, 0.085, 640)
-        tail(d, "split", "tail_l", [-2.30, 0.29, 0.60], 0.18, 0.085, 640)
+        # 610 mm tips: at true lengths the headers, secondaries and the 300 mm pipe put the split near (-1.85, 0, 0.30),
+        # 0.61 m short of the tip positions, and the tips have to reach them
+        tail(d, "split", "tail_r", [-2.30, -0.29, 0.60], 0.61, 0.085, 640)
+        tail(d, "split", "tail_l", [-2.30, 0.29, 0.60], 0.61, 0.085, 640)
     elif straight:
         for bank, base, extra, side in (("r", 0, 0.0, -1), ("l", 6, 0.04, 1)):
             junction(d, "merge_" + bank, 800)
@@ -383,7 +390,8 @@ def svj(variant="stock"):
     d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0)
     mech(d, [-0.95, 0.0, 0.55], combustion=0.9, slap=0.7, valve=0.9, bay=2600)
     car(d, name, 1850, [3.909, 2.438, 1.810, 1.458, 1.185, 0.967, 0.844], 2.867 * 1.24, 0.3455, 0.78, 0.014, 900, 4.94, 2.10,
-        grip=1.35, driven=1.0, wheel_inertia=6.5, source="research/lamborghini-aventador-svj.md")
+        grip=1.35, driven=1.0, wheel_inertia=6.5, source="research/lamborghini-aventador-svj.md",
+        gearbox="paddle")                 # ISR: seven-speed automated single clutch, changed with paddles
     # Recording level. The straight pipe is about 7 dB louder revving and 9 dB driving, and its lift-off crackle peaks 7 dB
     # above the stock car's: 6 dB lower keeps it clearly louder in the app without the limiter ducking it after every pop.
     # The race exhaust peaks about 2 dB above stock.
@@ -401,7 +409,7 @@ def wrxsti():
                 "The left bank's pulses travel much further to the turbo than the right bank's, which gives the rumble.",
                 "Forced induction sound is the least developed part: the whistle is a tone tied to shaft speed."],
                4, 0.0995, 0.0790, 0.1305, 8.2, firing_from_order([1, 3, 2, 4]), [90, -90, 90, -90], 700, 7000, 0.22, [75e3, 10.0, 0.0012],
-               (0.036, 0.0094, 10, 50, 2), (0.032, 0.0094, 55, 5, 2), spark=20, burn=54, afr=11.8, eff=0.585, ccv=(0.10, 0.025), pops=0.4)
+               (0.036, 0.0094, 10, 50, 2), (0.032, 0.0094, 55, 5, 2), spark=20, burn=54, afr=11.8, eff=0.5765, ccv=(0.10, 0.025), pops=0.4)
     node(d, "airbox", 0.007, 310); node(d, "comp_in", 0.0006, 310); node(d, "charge", 0.0040, 330); node(d, "plenum", 0.0035, 330)
     outlet(d, "inlet", "intake", [1.95, 0.45, 0.60])
     pipe(d, "airbox", "inlet", 0.30, 0.075, 305, lining=0.18); pipe(d, "airbox", "comp_in", 0.60, 0.060, 310)

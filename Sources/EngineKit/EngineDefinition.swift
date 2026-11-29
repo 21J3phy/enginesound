@@ -85,6 +85,7 @@ public struct EngineDefinition: Codable {
         public var drivenFraction: Double?      // share of the weight on the driven wheels, 1 for all-wheel drive
         public var wheelInertia: Double?        // kg m2
         public var source: String?              // where the car's figures come from
+        public var gearbox: String?             // "manual" (default) or "paddle": an automated clutch worked from paddles
     }
 }
 
@@ -109,6 +110,8 @@ public struct EngineInfo: Identifiable, Hashable {
     public let enginePosition: [Double]
     public let intakeValve: EngineDefinition.Valve
     public let exhaustValve: EngineDefinition.Valve
+    public let gearRatios: [Double]
+    public let paddleShift: Bool          // the car's own gearbox is changed with paddles
     public static func == (a: EngineInfo, b: EngineInfo) -> Bool { a.id == b.id }
     public func hash(into h: inout Hasher) { h.combine(id) }
 }
@@ -170,7 +173,8 @@ public enum EngineLibrary {
                    carName: d.car.name, carLength: d.car.length, carWidth: d.car.width,
                    exhaustOutlets: d.outlets.filter { $0.source == "exhaust" }.map { $0.position },
                    intakeOutlets: d.outlets.filter { $0.source == "intake" }.map { $0.position },
-                   enginePosition: d.mechanical.position, intakeValve: d.engine.intakeValve, exhaustValve: d.engine.exhaustValve)
+                   enginePosition: d.mechanical.position, intakeValve: d.engine.intakeValve, exhaustValve: d.engine.exhaustValve,
+                   gearRatios: d.car.gears, paddleShift: d.car.gearbox == "paddle")
     }
 }
 

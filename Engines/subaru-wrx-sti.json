@@ -53,7 +53,7 @@
   "sparkAdvance": 20,
   "burnDuration": 54,
   "afr": 11.8,
-  "combustionEfficiency": 0.585,
+  "combustionEfficiency": 0.5765,
   "ccvIdle": 0.1,
   "ccvLoad": 0.025,
   "cylinderSpread": 0.03,

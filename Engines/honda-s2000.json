@@ -5,6 +5,7 @@
  "notes": [
   "From Honda's own papers and press data: bore, stroke, compression, valve sizes, throttle, manifold volume, catalyst, gear ratios, weight.",
   "The cam changes profile at 5,850 rpm (VTEC). High-cam lift and timing are from an owners' reference; the low cam's timing is an estimate.",
+  "Below the change one intake valve of each pair barely opens (Honda's swirl lobe); the low cam's lift is set to give the same total area.",
   "Pipe lengths and silencer volumes are estimates: Honda does not publish them.",
   "The openly licensed S2000 clips are a modified car and an engine-bay microphone, so this car is matched to its specifications, not to a recording."
  ],
@@ -36,7 +37,7 @@
   ],
   "intakeValve": {
    "diameter": 0.036,
-   "lift": 0.008,
+   "lift": 0.0053,
    "open": 0,
    "close": 25,
    "count": 2
@@ -53,7 +54,7 @@
   "sparkAdvance": 30,
   "burnDuration": 50,
   "afr": 13.2,
-  "combustionEfficiency": 0.83,
+  "combustionEfficiency": 0.9208,
   "ccvIdle": 0.08,
   "ccvLoad": 0.02,
   "cylinderSpread": 0.03,

@@ -26,10 +26,18 @@ struct DrivingInput {
 }
 
 /// Turns the driver's input into pedal positions and a gear, once per frame.
-/// Holds the throttle ramps, the rule that a gear change needs the clutch, and the auto clutch.
+/// Holds the throttle ramps, the rule that a gear change needs the clutch, the auto clutch, and the paddle-shift gearbox.
 struct DrivingControls {
     var input = DrivingInput()
     var autoClutch = true
+    /// Paddle shift: gear changes need no clutch. The gearbox opens and closes the clutch itself, cuts the spark on the way up
+    /// and blips the throttle on the way down. It also works the clutch near idle, as the auto clutch does.
+    var paddles = false
+    var ratios: [Double] = []
+    var redlineRpm = 8000.0
+
+    /// Share of cylinders whose spark the gearbox is cutting, 0...1.
+    private(set) var sparkCut = 0.0
 
     private(set) var throttle = 0.0
     private(set) var brake = 0.0
@@ -48,6 +56,26 @@ struct DrivingControls {
         var done = false
     }
 
+    private struct PaddleShift {
+        var target: Int
+        var up: Bool
+        /// Engine speed the new gear will want, for the blip on the way down.
+        var targetRpm: Double
+        var elapsed = 0.0
+        var engaged = false
+    }
+    private var paddle: PaddleShift?
+    private var blip = 0.0
+    private var lastRpm = 0.0
+    private var lastIdle = 800.0
+
+    /// A foot never presses a pedal the same way twice: each press and each release takes its own time.
+    private var footRise = 0.15
+    private var footFall = 0.10
+    private var wasPressed = false
+    private var sway = 0.0
+    private var generator = SystemRandomNumberGenerator()
+
     private var keyThrottle = 0.0
     private var keyClutch = 0.0
     private var autoPedal = 0.0
@@ -63,9 +91,10 @@ struct DrivingControls {
     private static let changeTime = 0.26
 
     mutating func reset() {
-        let auto = autoClutch
+        let auto = autoClutch, paddles = paddles
         self = DrivingControls()
         autoClutch = auto
+        self.paddles = paddles
     }
 
     mutating func shift(by step: Int, gearCount: Int) {
@@ -74,8 +103,20 @@ struct DrivingControls {
 
     mutating func requestGear(_ wanted: Int, gearCount: Int) {
         let target = min(max(wanted, 0), max(gearCount, 0))
-        guard target != (change?.target ?? gear) else { return }
-        if autoClutch {
+        guard target != (change?.target ?? paddle?.target ?? gear) else { return }
+        if paddles, gear >= 1, target >= 1, change == nil {
+            // A paddle: one gear at a time, refused while the last change is still under way or if the engine would over-rev.
+            if let p = paddle, !p.engaged { return }
+            let from = paddle?.target ?? gear
+            guard abs(target - from) == 1, from - 1 < ratios.count, target - 1 < ratios.count else { gearRefused = 1; return }
+            let predicted = lastRpm * ratios[target - 1] / ratios[from - 1]
+            if target < from, predicted > redlineRpm - 100 { gearRefused = 1; return }
+            gear = from
+            // no blip when the lower gear wants barely more than idle: the clutch simply takes up the difference
+            paddle = PaddleShift(target: target, up: target > from, targetRpm: predicted < lastIdle * 1.6 ? 0 : predicted)
+            return
+        }
+        if autoClutch || paddles {
             if var pending = change, !pending.done {
                 pending.target = target
                 change = pending
@@ -92,15 +133,56 @@ struct DrivingControls {
     mutating func step(dt rawDt: Double, rpm: Double, idleRpm: Double, speedKmh: Double) {
         let dt = clamp(rawDt, 0, 0.1)
 
+        lastRpm = rpm
+        lastIdle = idleRpm
         let keyTarget = input.throttleKey ? (input.halfThrottle ? 0.5 : 1.0) : 0.0
-        keyThrottle = approach(keyThrottle, keyTarget, rise: dt / Self.throttleRise, fall: dt / Self.throttleFall)
+        if input.throttleKey != wasPressed {
+            if input.throttleKey { footRise = Double.random(in: 0.09...0.22, using: &generator) }
+            else { footFall = Double.random(in: 0.06...0.15, using: &generator) }
+            wasPressed = input.throttleKey
+        }
+        keyThrottle = approach(keyThrottle, keyTarget, rise: dt / footRise, fall: dt / footFall)
+        // and a foot holding part throttle is never quite still
+        sway += dt
+        let held = keyThrottle > 0.02 && keyThrottle < 0.97 && abs(keyThrottle - keyTarget) < 0.01
+        let footSway = held ? 0.008 * sin(2 * .pi * 1.3 * sway) + 0.005 * sin(2 * .pi * 2.9 * sway + 1.1) : 0
         keyClutch = approach(keyClutch, input.clutchKey ? 1 : 0, rise: dt / 0.06, fall: dt / 0.12)
         let manualPedal = max(keyClutch, clamp01(input.clutchSlider))
 
         var pedalTarget = 0.0
         var holdForChange = false
         var lifting = false
-        if autoClutch {
+        var cutTarget = 0.0
+        var blipTarget = 0.0
+        var paddleShifting = false
+        if var p = paddle {
+            // The paddle gearbox: clutch open in a couple of hundredths, gear across, clutch closed again.
+            paddleShifting = true
+            p.elapsed += dt
+            if !p.engaged {
+                pedalTarget = 1
+                if p.up {
+                    cutTarget = 1                                           // the torque cut: no flare while the clutch is open
+                    if autoPedal > 0.6 || p.elapsed > 0.06 { gear = p.target; p.engaged = true; p.elapsed = 0 }
+                } else {
+                    // up to the speed the lower gear will need, easing off just short of it (a free engine overshoots)
+                    blipTarget = rpm < p.targetRpm * 0.93 ? clamp01((p.targetRpm - rpm) / 2000) : 0
+                    if (autoPedal > 0.6 && rpm >= p.targetRpm * 0.96) || p.elapsed > 0.35 { gear = p.target; p.engaged = true; p.elapsed = 0 }
+                }
+            } else if p.up && p.elapsed < 0.03 {
+                cutTarget = 1
+            }
+            if p.engaged && (speedKmh < 5 || rpm < idleRpm * 1.15) {
+                // Nearly stopped: the gearbox hands the clutch back to its pulling-away rule rather than clamp it shut.
+                paddle = nil
+                paddleShifting = false
+                cutTarget = 0
+            } else {
+                paddle = p.engaged && autoPedal < 0.03 ? nil : p
+                pullingAway = false
+            }
+        }
+        if (autoClutch || paddles) && !paddleShifting {
             if var c = change {
                 c.elapsed += dt
                 if !c.done, max(autoPedal, manualPedal) > 0.5 {
@@ -132,11 +214,18 @@ struct DrivingControls {
             pullingAway = false
         }
         let changing = change != nil
-        autoPedal = approach(autoPedal, pedalTarget, rise: dt / (changing ? 0.06 : 0.12), fall: dt / (changing ? 0.08 : 0.5))
+        if paddleShifting {
+            autoPedal = approach(autoPedal, pedalTarget, rise: dt / 0.025, fall: dt / ((paddle?.up ?? true) ? 0.07 : 0.10))
+        } else {
+            autoPedal = approach(autoPedal, pedalTarget, rise: dt / (changing ? 0.06 : 0.12), fall: dt / (changing ? 0.08 : 0.5))
+        }
         clutch = max(manualPedal, autoPedal)
+        sparkCut = cutTarget
+        blip = approach(blip, blipTarget, rise: dt / 0.03, fall: dt / 0.05)
 
         lift = approach(lift, lifting ? 1 : 0, rise: dt / 0.04, fall: dt / 0.06)
-        throttle = max(keyThrottle, clamp01(input.steadyThrottle)) * (1 - lift)
+        throttle = max(clamp01(keyThrottle + footSway), clamp01(input.steadyThrottle)) * (1 - lift)
+        throttle = max(throttle, blip)
 
         let braking = input.brakeKey || input.brakeButton
         brake = approach(brake, braking ? 1 : 0, rise: dt / 0.08, fall: dt / 0.08)
