@@ -331,18 +331,25 @@ def svj(variant="stock"):
                 "crank speed (850 Hz at 8,500 rpm) with the low burbling orders of unequal headers almost gone.",
                 "Then 300 mm of 110 mm pipe and two 610 mm tips of 85 mm bore. No catalysts, no silencer."] if equal else []),
                12, 0.0950, 0.0764, 0.1453, 11.8, firing_from_order([1, 12, 4, 9, 2, 11, 6, 7, 3, 10, 5, 8]), [30] * 6 + [-30] * 6, 900, 8700, 0.14,
-               [80e3, 8.5, 0.0010], (0.037, 0.0115, -2, 92, 2), (0.031, 0.0105, 86, 0, 2), spark=30, burn=48, eff=0.9052, ccv=(0.04, 0.02), spread=0.03, pops=1.0,
+               [80e3, 8.5, 0.0010], (0.037, 0.0115, -2, 92, 2), (0.031, 0.0105, 86, 0, 2), spark=30, burn=48, eff=0.9237, ccv=(0.04, 0.02), spread=0.03, pops=1.0,
                # Variable valve timing: parked with almost no overlap at idle, swung to the full-power timing once the engine is working
                high_cam=dict(switchRpm=2300, intakeLift=0.0115, intakeOpen=28, intakeClose=66, exhaustLift=0.0105, exhaustOpen=62, exhaustClose=26))
-    node(d, "plenum", 0.013, 325)                                                   # one housing over the vee
+    # The plenum (13 litres, one housing over the vee) and the airboxes (8 litres each) are boxes a few tenths of a metre
+    # across, as long as half a wavelength of the firing tone at full speed: sound crosses them as waves. As single lumped
+    # volumes they would swallow everything above a few hundred hertz, and the intake would be 40 dB too quiet.
+    # The throttles feed a small centre volume (a real one: an orifice must not pour into a bare junction, but kept small,
+    # since anything much bigger than a few centimetres is not one pressure at these frequencies); two 0.3 m sections run
+    # from it to the ends of the vee, 6.4 litres each.
+    junction(d, "plen_0", 325); node(d, "plen_1", 0.0004, 325); junction(d, "plen_2", 325)
+    pipe(d, "plen_1", "plen_0", 0.30, 0.165, 325); pipe(d, "plen_1", "plen_2", 0.30, 0.165, 325)
     for bank, base, side in (("r", 0, -1), ("l", 6, 1)):
-        node(d, "airbox_" + bank, 0.008, 315); node(d, "pre_throttle_" + bank, 0.0005, 315)
+        chamber(d, "airbox_" + bank, 0.35, 0.170, 315); node(d, "pre_throttle_" + bank, 0.0005, 315)
         outlet(d, "inlet_" + bank, "intake", [-0.55, 0.80 * side, 1.00])            # on the roof pillar behind the side window
-        pipe(d, "airbox_" + bank, "inlet_" + bank, 0.40, 0.090, 310, lining=0.18)
-        pipe(d, "airbox_" + bank, "pre_throttle_" + bank, 0.25, 0.090, 315)
-        orifice(d, "throttle", "pre_throttle_" + bank, "plenum", 2 * area(0.065), "throttleIntake")   # two 65 mm throttles a side
+        pipe(d, "airbox_%s_in" % bank, "inlet_" + bank, 0.40, 0.090, 310, lining=0.18)
+        pipe(d, "airbox_%s_out" % bank, "pre_throttle_" + bank, 0.25, 0.090, 315)
+        orifice(d, "throttle", "pre_throttle_" + bank, "plen_1", 2 * area(0.065), "throttleIntake")   # two 65 mm throttles a side
         for k in range(6):
-            pipe(d, "plenum", "in:%d" % (base + k), 0.33 + 0.006 * k, 0.048, 335)
+            pipe(d, "plen_%d" % (k // 2), "in:%d" % (base + k), 0.33 + 0.006 * k, 0.048, 335)
     if equal:
         junction(d, "merge", 760)
         for bank, base in (("r", 0), ("l", 6)):
