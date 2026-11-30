@@ -143,9 +143,27 @@
    "wallRate": 3.0
   },
   {
-   "id": "silencer_in",
+   "id": "silencer_in_r",
    "volume": 6e-05,
    "wallTemp": 700,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_out_r",
+   "volume": 6e-05,
+   "wallTemp": 600,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_in_l",
+   "volume": 6e-05,
+   "wallTemp": 700,
+   "wallRate": 3.0
+  },
+  {
+   "id": "silencer_out_l",
+   "volume": 6e-05,
+   "wallTemp": 600,
    "wallRate": 3.0
   },
   {
@@ -254,12 +272,6 @@
    "id": "cat_l_out",
    "volume": 6e-05,
    "wallTemp": 760,
-   "wallRate": 3.0
-  },
-  {
-   "id": "silencer_out",
-   "volume": 6e-05,
-   "wallTemp": 600,
    "wallRate": 3.0
   }
  ],
@@ -465,6 +477,14 @@
    "wallTemp": 335
   },
   {
+   "from": "silencer_in_r",
+   "to": "silencer_in_l",
+   "kind": "nonlinear",
+   "length": 0.3,
+   "diameter": 0.055,
+   "wallTemp": 680
+  },
+  {
    "from": "ex:0",
    "to": "col_r_a",
    "kind": "nonlinear",
@@ -581,11 +601,29 @@
   },
   {
    "from": "cat_r_out",
-   "to": "silencer_in",
+   "to": "silencer_in_r",
    "kind": "nonlinear",
    "length": 0.12,
    "diameter": 0.076,
    "wallTemp": 720,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "silencer_in_r",
+   "to": "silencer_out_r",
+   "kind": "nonlinear",
+   "length": 0.32,
+   "diameter": 0.074,
+   "wallTemp": 620,
+   "lining": 0.08
+  },
+  {
+   "from": "silencer_out_r",
+   "to": "tail_r",
+   "kind": "nonlinear",
+   "length": 0.2,
+   "diameter": 0.1,
+   "wallTemp": 560,
    "noise": "exhaustRestrictions"
   },
   {
@@ -705,7 +743,7 @@
   },
   {
    "from": "cat_l_out",
-   "to": "silencer_in",
+   "to": "silencer_in_l",
    "kind": "nonlinear",
    "length": 0.16,
    "diameter": 0.076,
@@ -713,25 +751,16 @@
    "noise": "exhaustRestrictions"
   },
   {
-   "from": "silencer_in",
-   "to": "silencer_out",
+   "from": "silencer_in_l",
+   "to": "silencer_out_l",
    "kind": "nonlinear",
    "length": 0.32,
-   "diameter": 0.105,
+   "diameter": 0.074,
    "wallTemp": 620,
    "lining": 0.08
   },
   {
-   "from": "silencer_out",
-   "to": "tail_r",
-   "kind": "nonlinear",
-   "length": 0.2,
-   "diameter": 0.1,
-   "wallTemp": 560,
-   "noise": "exhaustRestrictions"
-  },
-  {
-   "from": "silencer_out",
+   "from": "silencer_out_l",
    "to": "tail_l",
    "kind": "nonlinear",
    "length": 0.2,

@@ -54,6 +54,7 @@ typedef struct {
     // An injected engine cuts fuel on overrun; sports cars first keep firing with the spark held far back, which crackles.
     int carburettor;
     float overrun_pops;                           // 0 = plain fuel cut on overrun, 1 = a long, loud crackle
+    unsigned char bank[ES_MAX_CYL];               // which bank each cylinder is on, 0 or 1 (all 0 for an engine with one)
 } ESEngineSpec;
 void es_set_engine(ESEngine *e, const ESEngineSpec *spec);
 
