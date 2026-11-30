@@ -89,6 +89,7 @@ public final class Simulator {
         guard e.cylinders >= 1, e.cylinders <= Int(ES_MAX_CYL), e.firingDeg.count == e.cylinders else { throw EngineError.invalid("cylinder count and firingDeg disagree") }
         var s = ESEngineSpec()
         s.cylinders = Int32(e.cylinders); s.bore = Float(e.bore); s.stroke = Float(e.stroke); s.rod = Float(e.rod); s.compression = Float(e.compression)
+        withUnsafeMutableBytes(of: &s.bank) { raw in let p = raw.bindMemory(to: UInt8.self); for (i, a) in e.bankDeg.prefix(Int(ES_MAX_CYL)).enumerated() { p[i] = a < 0 ? 1 : 0 } }
         withUnsafeMutableBytes(of: &s.firing_deg) { raw in
             let p = raw.bindMemory(to: Float.self)
             for i in 0..<e.cylinders { p[i] = Float(e.firingDeg[i]) }

@@ -87,6 +87,7 @@ typedef struct {
     float q_now, klin;                  // volume velocity at an open end; damping rate of a lined finite-volume pipe
     int exh; float burn_t; Rng arng; int nign;    // on the exhaust side; burning now (seconds left); its own chance of lighting
     double mout, mL, mR;
+    float jhp, jlp, jrms;              // tailpipe jet noise: band filter states and the band's running power
     float *cf, *cu, *gf, *gu;           // Nonlinear section: unburned air and unburned fuel, cell by cell, and their face fluxes
     float inLf, inLu, inRf, inRu;       // make-up of gas entering at the left and right ends this sub-step
     float qw, wall_mc;                  // heat given to the wall since the last control step, J; the wall's heat capacity, J/K               // development: mass through the open end; mass taken in at the left end and given out at the right                        // development: mass that has left through this pipe's open end, kg (negative: drawn in)
@@ -127,6 +128,7 @@ typedef struct {
     float film, film_ecu, air_last; // fuel film on the port wall, the engine computer's estimate of it, and last cycle's air
     float vt_in, vt_ex;             // this cylinder's own valve timing error, crank degrees (manufacturing spread)
     float p_ivc, V_ivc, T_ivc;      // state when the intake valve closed: the motored pressure is reckoned from it (Woschni)
+    int bank;
     float knock_int, kr; int knocked; // end-gas self-ignition integral this cycle; knock-control spark retard, degrees; knocked this cycle
     Rng rng;
 } Cyl;
@@ -149,7 +151,8 @@ struct ESEngine {
     float thr_idle, idle_int, thr_area_frac, rpm_prev, drpm_lp; volatile float idle_target; int fuel_cut;
     float pop_timer, pop_total, thr_was; int pop_burst, lim_on; Rng krng;
     float closed_t, decel_retard, idle_air; int overrun_cut, running;          // overrun: how long the pedal has been up, the spark taken back meanwhile
-    float lam_trim, lam_hist[64]; int lam_w; float lam_dir, lam_clock;   // closed-loop fuel trim from the oxygen sensor
+    float lam_trim[2], lam_hist[2][64]; int lam_w[2]; float lam_dir[2]; int nbanks;   // closed-loop fuel trim, one loop per bank
+    float noise_scale;              // all flow and jet noise (2, fitted to a real Aventador SV; ES_NOISE overrides, development)
     volatile float c_spark_cut; unsigned char exh_node[MAX_NODES]; Rng prng;
     int dbg_off, dbg_trace, backstops; float dyno_rpm; double m_thr, m_ivalve, m_evalve; long dbg_dump; float dbg_rms[16], dbg_orms[16], dbg_pm[MAX_NODES], dbg_pv[MAX_NODES];                    // development: ES_OFF=bits turns new effects off (1 afterburn, 2 film, 4 trim, 8 knock spread, 16 quench, 32 overrun spark, 64 mixture on the burn)
     float turbo_w, wg_open, bov_open, turbo_phase;
@@ -297,7 +300,13 @@ int es_finalize(ESEngine *e) {
         C->heat_factor = 1 + s->cyl_spread * rng_normal(&seedr); C->timing_off = 2.0f * s->cyl_spread / 0.03f * rng_normal(&seedr);
         C->p_prev = PATM;
         C->vt_in = 0.8f * rng_normal(&seedr); C->vt_ex = 0.8f * rng_normal(&seedr);   // about a degree, as cam and lash tolerances give
+        C->bank = s->bank[c] ? 1 : 0; if (C->bank) e->nbanks = 2;
     }
+    // The two banks of a vee engine are two engines in part: their own cams and phasers (timing apart by a degree or so),
+    // their own catalyst and sensor, slightly different breathing. A fixed difference between them, as a real car has.
+    if (e->nbanks == 2) { float vi = 0.9f * rng_normal(&seedr), ve = 0.9f * rng_normal(&seedr), hb = 0.012f * rng_normal(&seedr);
+        for (int c = 0; c < nc; c++) { Cyl *C = &e->cyl[c]; float sg = C->bank ? 1.0f : -1.0f; C->vt_in += sg * vi; C->vt_ex += sg * ve; C->heat_factor *= 1 + sg * hb; } }
+    else e->nbanks = 1;
     lift_table(e->lift_in, 360 - s->in_open_btdc, 540 + s->in_close_abdc, s->in_dia, s->in_lift, s->in_count);
     lift_table(e->lift_ex, 180 - s->ex_open_bbdc, 360 + s->ex_close_atdc, s->ex_dia, s->ex_lift, s->ex_count);
     if (s->cam_switch_rpm > 0) {
@@ -380,7 +389,8 @@ int es_finalize(ESEngine *e) {
     }
     for (int g = 0; g < ES_NOISE_GROUPS; g++) e->gain_lin[g] = powf(10.0f, e->gain_db[g] / 20.0f);
     // share of a pipe's entry loss that fluctuates, per source group, before its Source gain
-    { static const float k[ES_NOISE_GROUPS] = {0.03f, 0.03f, 0.03f, 0.03f, 0.03f}; memcpy(e->pipe_noise_k, k, sizeof k); }
+    { static const float k[ES_NOISE_GROUPS] = {0.09f, 0.09f, 0.09f, 0.09f, 0.09f}; memcpy(e->pipe_noise_k, k, sizeof k); }
+    e->noise_scale = getenv("ES_NOISE") ? atof(getenv("ES_NOISE")) : 2.0f;
     e->thr_idle = 0.012f; e->idle_int = 0.012f; e->omega = 0; e->theta = 0; e->lim_gain = 1; e->mic_gain = 1;
     // which nodes lie on the exhaust side (for afterburning): spread from the exhaust passages through pipes and fixed orifices
     for (int c = 0; c < nc; c++) e->exh_node[e->port_ex0 + c] = 1;
@@ -437,7 +447,10 @@ static float orifice_step(ESEngine *e, Orifice *o, float Aeff, float noise_k) {
         float x = 2 * PI_F * fc * e->dt, al = x / (1 + x);
         o->nz += al * (rng_normal(&o->rng) - o->nz);
         float n = o->nz * sqrtf((2 - al) / al);                     // back to unit strength whatever the corner
-        float fl = noise_k * e->gain_lin[o->noise] * n; if (fl > 0.5f) fl = 0.5f; if (fl < -0.5f) fl = -0.5f;
+        // turbulence in a duct radiates as about the sixth power of flow speed: the share of the pressure drop that
+        // fluctuates grows with the jet speed (against 250 m/s), on top of the drop itself growing as its square
+        float vs = uj / 250.0f; if (vs < 0.2f) vs = 0.2f; if (vs > 2.0f) vs = 2.0f;
+        float fl = noise_k * e->gain_lin[o->noise] * n * vs * e->noise_scale; if (fl > 0.5f) fl = 0.5f; if (fl < -0.5f) fl = -0.5f;
         if (pa > pb) pa += fl * dp; else pb += fl * dp;
     }
     float mdot;
@@ -532,7 +545,8 @@ static void gather_ends(ESEngine *e) {
             float v = fabsf(P->U) + sqrtf(P->urms > 0 ? P->urms : 0), fc = 0.5f * v / P->dia; if (fc < 300) fc = 300; if (fc > 20000) fc = 20000;
             float x = 2 * PI_F * fc * e->dt, al = x / (1 + x);
             P->nz += al * (rng_normal(&P->nrng) - P->nz);
-            float f = 1 + e->pipe_noise_k[P->noise] * e->gain_lin[P->noise] * P->nz * sqrtf((2 - al) / al);
+            float vs = v / 100.0f; if (vs < 0.2f) vs = 0.2f; if (vs > 2.0f) vs = 2.0f;
+            float f = 1 + e->pipe_noise_k[P->noise] * e->gain_lin[P->noise] * P->nz * sqrtf((2 - al) / al) * vs * e->noise_scale;
             P->nfac = f < 0.3f ? 0.3f : f > 3.0f ? 3.0f : f;
         } else P->nfac = 1;
         if (P->kind == ES_PIPE_NONLINEAR) {
@@ -629,7 +643,22 @@ static void fv_step(ESEngine *e, Pipe *P) {
             if (0.5f * (rng_uniform(&P->arng) + 1) < rate * e->dt) { P->burn_t = 0.004f; P->nign++; } }
     }
     P->fresh = P->cf[n + 1]; P->fuel = P->cu[n + 1];      // the pipe's make-up as read from outside: what is leaving at its far end
-    if (P->to_outlet >= 0) { e->outlets[P->to_outlet].sig = RHO_ATM * (P->q_now - P->q_prev) / e->dt * (1.0f / (4 * PI_F)); P->q_prev = P->q_now; }
+    if (P->to_outlet >= 0) {
+        float sig = RHO_ATM * (P->q_now - P->q_prev) / e->dt * (1.0f / (4 * PI_F)); P->q_prev = P->q_now;
+        // Jet noise where the exhaust leaves the tip (Lighthill): acoustic power K rho0 u^8 D^2 / c0^5, K about 4e-5, broadband
+        // and peaking near a Strouhal number of 0.25 (f = 0.25 u / D). Each pulse leaves as a jet of a few hundred metres a
+        // second, so it rasps at the pulse peaks and is all but silent between them.
+        float u = P->q_now / P->area;
+        if (e->c_noise && P->exh && u > 5) {
+            float D = P->dia, u2 = u * u, u4 = u2 * u2, W = 4e-5f * RHO_ATM * u4 * u4 * D * D / (C_ATM * C_ATM * C_ATM * C_ATM * C_ATM);
+            float prms = sqrtf(RHO_ATM * C_ATM * W / (4 * PI_F)) * e->noise_scale, fc = 0.25f * u / D;
+            float a1 = 2 * PI_F * 2.5f * fc * e->dt; a1 = a1 / (1 + a1); float a2 = 2 * PI_F * 0.4f * fc * e->dt; a2 = a2 / (1 + a2);
+            float n = rng_normal(&P->nrng); P->jlp += a1 * (n - P->jlp); P->jhp += a2 * (P->jlp - P->jhp);
+            float band = P->jlp - P->jhp; P->jrms += 0.001f * (band * band - P->jrms);
+            if (P->jrms > 1e-12f) sig += prms * band / sqrtf(P->jrms);
+        }
+        e->outlets[P->to_outlet].sig = sig;
+    }
 }
 
 // A pipe of the Linear section for one step: waves arrive, each end is settled against its node or the open air.
@@ -728,7 +757,7 @@ static void solver_step(ESEngine *e) {
     ESEngineSpec *s = &e->spec; int nc = s->cylinders; float dt = e->dt;
     for (int i = 0; i < e->nnodes; i++) { e->nodes[i].dm = 0; e->nodes[i].dE = 0; e->nodes[i].dmf = 0; e->nodes[i].dmu = 0; }
     // share of each pressure drop that fluctuates, per source group, before its Source gain
-    static const float NOISE_K[ES_NOISE_GROUPS] = {0.010f, 0.003f, 0.02f, 0.03f, 0.0f};
+    static const float NOISE_K[ES_NOISE_GROUPS] = {0.03f, 0.009f, 0.06f, 0.09f, 0.0f};
     float noise_on = e->c_noise ? 1.0f : 0.0f;
     // ---- orifices set by the controls, then every orifice
     for (int i = 0; i < e->ovalve0; i++) {
@@ -913,7 +942,7 @@ static void solver_step(ESEngine *e) {
                 else {
                     float est = C->air_last > 0 ? C->air_last + 0.6f * (air - C->air_last) : air;     // it predicts most of the change
                     float target = est / afr_t, ev_e = C->film_ecu * (1 - expf(-tc / (1.25f * tau)));
-                    inj = (target - ev_e) / (1 - 0.85f * X) * (1 + e->lam_trim); if (inj < 0) inj = 0;
+                    inj = (target - ev_e) / (1 - 0.85f * X) * (1 + e->lam_trim[C->bank]); if (inj < 0) inj = 0;
                     C->film_ecu += 0.85f * X * inj - ev_e;
                 }
             } else if (!s->carburettor) C->film_ecu -= C->film_ecu * (1 - expf(-tc / (1.25f * tau)));
@@ -928,7 +957,7 @@ static void solver_step(ESEngine *e) {
             cy->fuel = fuelm / cy->m; if (cy->fuel > 0.3f) cy->fuel = 0.3f;
             // ---- mixture strength: a lean charge burns slower and less steadily and finally fails to light; a very rich one too
             float lam = air / (AFR_ST * fuelm + 1e-12f), phi = 1 / (lam > 0.2f ? lam : 0.2f), phit = AFR_ST / afr_t;
-            if (fuel_on) { e->lam_hist[e->lam_w & 63] = lam; e->lam_w++; }   // what the oxygen sensor will see
+            if (fuel_on) { int bk = C->bank; e->lam_hist[bk][e->lam_w[bk] & 63] = lam; e->lam_w[bk]++; }   // what that bank's oxygen sensor will see
             float Sl = powf(phi, -0.326f) * expf(-4.48f * (phi - 1.075f) * (phi - 1.075f)), St = powf(phit, -0.326f) * expf(-4.48f * (phit - 1.075f) * (phit - 1.075f));
             float srel = Sl / St; if (srel < 0.2f) srel = 0.2f;
             if (e->dbg_off & 64) srel = 1;
@@ -1124,12 +1153,15 @@ static void control_step(ESEngine *e, float dtc) {
     // Closed-loop fuelling. A switching oxygen sensor only says rich or lean, about a quarter of a second after the charge
     // burned; the computer ramps the trim against it and jumps back when it switches, so the mixture swings a few per cent
     // about once a second. Off at full throttle (it runs open loop, rich, there) and on a carburettor.
-    if (!s->carburettor && e->c_ign && rpm > 400 && e->s_thr < 0.75f && !e->fuel_cut && !(e->dbg_off & 4)) {
-        int lag = (int)(0.25f * rpm / 60 * s->cylinders / 2); if (lag > 60) lag = 60; if (lag < 1) lag = 1;
-        float seen = e->lam_hist[(e->lam_w - lag) & 63], dir = seen > 1.0f ? 1.0f : -1.0f;          // lean: add fuel
-        if (dir != e->lam_dir) { e->lam_trim += 0.012f * dir; e->lam_dir = dir; }
-        e->lam_trim += dir * 0.05f * dtc; if (e->lam_trim > 0.08f) e->lam_trim = 0.08f; if (e->lam_trim < -0.08f) e->lam_trim = -0.08f;
-    } else e->lam_trim *= 1 - dtc / 0.5f;
+    // A vee engine has a sensor and a loop for each bank; the two swing on their own, so the banks drift apart and back.
+    for (int bk = 0; bk < e->nbanks; bk++) {
+        if (!s->carburettor && e->c_ign && rpm > 400 && e->s_thr < 0.75f && !e->fuel_cut && !(e->dbg_off & 4)) {
+            int lag = (int)(0.25f * rpm / 60 * s->cylinders / 2 / e->nbanks * (bk ? 1.07f : 1.0f)); if (lag > 60) lag = 60; if (lag < 1) lag = 1;   // the pipes to the two sensors differ
+            float seen = e->lam_hist[bk][(e->lam_w[bk] - lag) & 63], dir = seen > 1.0f ? 1.0f : -1.0f;          // lean: add fuel
+            if (dir != e->lam_dir[bk]) { e->lam_trim[bk] += 0.012f * dir; e->lam_dir[bk] = dir; }
+            e->lam_trim[bk] += dir * 0.05f * dtc; if (e->lam_trim[bk] > 0.08f) e->lam_trim[bk] = 0.08f; if (e->lam_trim[bk] < -0.08f) e->lam_trim[bk] = -0.08f;
+        } else e->lam_trim[bk] *= 1 - dtc / 0.5f;
+    }
     if (rpm > s->redline_rpm) e->lim_on = 1; else if (rpm < s->redline_rpm - 150) e->lim_on = 0;
     e->fuel_cut = rpm > s->redline_rpm + 250;      // the limiter itself works cylinder by cylinder (see the charge); this is the last resort
     // Lifting off. A carburettor goes on feeding fuel. An injected engine cuts it, but a sports car first keeps firing
@@ -1201,7 +1233,7 @@ static void control_step(ESEngine *e, float dtc) {
         fprintf(stderr, "clutch %.2f tcl %.0f gear %d gbw %.1f wheel %.1f ", e->c_clutch, e->clutch_torque_now, e->c_gear, e->gb_w, e->wheel_w);
         fprintf(stderr, "backstops %d ", e->backstops);
         fprintf(stderr, "lim env %.3g gain %.3g  ", e->lim_env, e->lim_gain); fprintf(stderr, "tr %.2f rpm %.0f cut %d ovr %d pop %.2f ret %.1f thr %.4f idle_int %.4f trim %+.3f cyl0 fresh %.2f fuel %.4f q %.0f film %.2e map %.2f\n",
-                e->step_count * e->dt, rpm, e->fuel_cut, e->overrun_cut, e->pop_timer, e->decel_retard, e->thr_area_frac, e->idle_int, e->lam_trim,
+                e->step_count * e->dt, rpm, e->fuel_cut, e->overrun_cut, e->pop_timer, e->decel_retard, e->thr_area_frac, e->idle_int, e->lam_trim[0],
                 c0->fresh, c0->fuel, e->cyl[0].qtot, e->cyl[0].film, e->nodes[e->orif[0].b].p / PATM);
     }
     if (getenv("ES_DEBUG") && e->step_count % (int)e->cfg.solver_rate == 0) {

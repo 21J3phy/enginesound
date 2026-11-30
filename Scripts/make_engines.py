@@ -377,7 +377,11 @@ def svj(variant="stock"):
             pipe(d, "merge_" + bank, "pre_tip_" + bank, 0.08 + 0.12 + 0.12 + 0.32 + 2 * extra, 0.076, 720)
             tail(d, "pre_tip_" + bank, "tail_" + bank, [-2.30, 0.29 * side, 0.60], 0.20, 0.090, 600)
     else:
-        junction(d, "silencer_in", 700)
+        # The silencer keeps each bank mostly to its own side and outlet, with a balance pipe between the two halves (as
+        # twin-outlet silencers are built): the two tips carry different sounds, and the banks' differences reach the listener.
+        for bank in ("r", "l"):
+            junction(d, "silencer_in_" + bank, 700); junction(d, "silencer_out_" + bank, 600)
+        pipe(d, "silencer_in_r", "silencer_in_l", 0.30, 0.055, 680)                   # balance pipe
         for bank, base, extra in (("r", 0, 0.0), ("l", 6, 0.04)):
             junction(d, "merge_" + bank, 800)
             for grp, lo in (("a", 0), ("b", 3)):
@@ -389,11 +393,10 @@ def svj(variant="stock"):
                 pipe(d, "precat_%s_%s_out" % (bank, grp), "merge_" + bank, 0.14 + (0.03 if grp == "b" else 0.0), 0.060, 820)
             catalyst(d, "cat_" + bank, 0.12, 0.084, 760)
             pipe(d, "merge_" + bank, "cat_%s_in" % bank, 0.08 + extra, 0.076, 780)
-            pipe(d, "cat_%s_out" % bank, "silencer_in", 0.12 + extra, 0.076, 720, noise="exhaustRestrictions")
-        junction(d, "silencer_out", 600)
-        pipe(d, "silencer_in", "silencer_out", 0.32, 0.105, 620, lining=0.08)            # the silencer case: a packed, perforated through-pipe
-        tail(d, "silencer_out", "tail_r", [-2.30, -0.29, 0.60], 0.20, 0.100, 560)
-        tail(d, "silencer_out", "tail_l", [-2.30, 0.29, 0.60], 0.20, 0.100, 560)
+            pipe(d, "cat_%s_out" % bank, "silencer_in_" + bank, 0.12 + extra, 0.076, 720, noise="exhaustRestrictions")
+            # each half of the silencer case: a packed, perforated through-pipe, half the case's section
+            pipe(d, "silencer_in_" + bank, "silencer_out_" + bank, 0.32, 0.074, 620, lining=0.08)
+            tail(d, "silencer_out_" + bank, "tail_" + bank, [-2.30, 0.29 * (1 if bank == "l" else -1), 0.60], 0.20, 0.100, 560)
     d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0)
     mech(d, [-0.95, 0.0, 0.55], combustion=0.9, slap=0.7, valve=0.9, bay=2600)
     car(d, name, 1850, [3.909, 2.438, 1.810, 1.458, 1.185, 0.967, 0.844], 2.867 * 1.24, 0.3455, 0.78, 0.014, 900, 4.94, 2.10,
