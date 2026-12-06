@@ -18,8 +18,9 @@ struct DialSpec: Equatable {
         return DialSpec(title: "RPM × 1000", unit: "rpm", maximum: top, majorStep: 1000, minorPerMajor: 4, redFrom: redline, numeralDivisor: 1000)
     }
 
-    static func speedometer(maximum: Double) -> DialSpec {
-        DialSpec(title: "km/h", unit: "km/h", maximum: maximum, majorStep: maximum > 200 ? 40 : 20, minorPerMajor: maximum > 200 ? 4 : 2, redFrom: nil, numeralDivisor: 1)
+    static func speedometer(maximum: Double, unit: String) -> DialSpec {
+        let step = maximum > 200 ? 40.0 : maximum > 100 ? 20 : 10
+        return DialSpec(title: unit, unit: unit, maximum: maximum, majorStep: step, minorPerMajor: step == 40 ? 4 : 2, redFrom: nil, numeralDivisor: 1)
     }
 
     /// The scale sweeps 270 degrees clockwise from lower left.

@@ -5,6 +5,7 @@ import SwiftUI
 struct GaugeCluster: View {
     let info: EngineInfo
     let speedScale: Double
+    let units: Units
     let live: LiveState
 
     var body: some View {
@@ -15,19 +16,19 @@ struct GaugeCluster: View {
                           readout: { String(format: "%.0f", ($0.shown.rpm / 10).rounded() * 10) })
                 GearAndPedals(live: live)
                     .frame(width: 104)
-                DialGauge(spec: .speedometer(maximum: speedScale), live: live,
-                          value: { $0.telemetry.speedKmh },
-                          readout: { String(format: "%.0f", $0.shown.speedKmh) })
+                DialGauge(spec: .speedometer(maximum: units.speedScale(kmh: speedScale), unit: units.speedUnit), live: live,
+                          value: { [units] in units.speed(kmh: $0.telemetry.speedKmh) },
+                          readout: { [units] in String(format: "%.0f", units.speed(kmh: $0.shown.speedKmh)) })
             }
             .frame(maxHeight: .infinity)
 
             HStack(spacing: 10) {
-                BarGauge(title: "Manifold", unit: "bar", maximum: info.forcedInduction ? max(2.5, (info.maxBoostBar + 1.5).rounded(.up)) : 1.25, mark: 1, tint: Theme.intake, live: live) { $0.telemetry.manifoldBar }
+                BarGauge(title: "Manifold", units: units, maximumBar: info.forcedInduction ? max(2.5, (info.maxBoostBar + 1.5).rounded(.up)) : 1.25, markBar: 1, tint: Theme.intake, live: live) { $0.telemetry.manifoldBar }
                 if info.forcedInduction {
-                    BarGauge(title: "Boost", unit: "bar", maximum: max(1.5, (info.maxBoostBar + 0.5).rounded(.up)), mark: nil, tint: Theme.accent, live: live) { $0.telemetry.boostBar }
+                    BarGauge(title: "Boost", units: units, maximumBar: max(1.5, (info.maxBoostBar + 0.5).rounded(.up)), markBar: nil, tint: Theme.accent, live: live) { $0.telemetry.boostBar }
                 }
-                Readout(title: "Torque", unit: "N·m", live: live) { String(format: "%.0f", $0.shown.torqueNm) }
-                Readout(title: "Power", unit: "kW", live: live) { String(format: "%.0f", $0.shown.powerKw) }
+                Readout(title: "Torque", unit: units.torqueUnit, live: live) { [units] in String(format: "%.0f", units.torque(nm: $0.shown.torqueNm)) }
+                Readout(title: "Power", unit: units.powerUnit, live: live) { [units] in String(format: "%.0f", units.power(kw: $0.shown.powerKw)) }
                 FuelCutLamp(live: live)
             }
             .frame(height: 46)
@@ -69,22 +70,23 @@ private struct GearAndPedals: View {
     }
 }
 
-/// A horizontal bar with its value in figures.
+/// A horizontal bar with a pressure in figures. The bar's length and mark are in bar whatever the figures are in.
 private struct BarGauge: View {
     let title: String
-    let unit: String
-    let maximum: Double
-    let mark: Double?
+    let units: Units
+    let maximumBar: Double
+    let markBar: Double?
     let tint: Color
     @ObservedObject var live: LiveState
-    let value: (LiveState) -> Double
+    let valueBar: (LiveState) -> Double
 
     var body: some View {
         Canvas { context, size in
-            let v = value(live)
+            let v = valueBar(live)
+            let maximum = maximumBar, mark = markBar
             context.draw(Text(title.uppercased()).font(Theme.label(9)).foregroundColor(Theme.faint), at: CGPoint(x: 0, y: 7), anchor: .leading)
-            let figures = Text(String(format: "%.2f", v)).font(Theme.digits(15, weight: .semibold)).foregroundColor(Theme.text)
-                + Text(" \(unit)").font(Theme.label(9)).foregroundColor(Theme.faint)
+            let figures = Text(String(format: units.pressureFormat, units.pressure(bar: v))).font(Theme.digits(15, weight: .semibold)).foregroundColor(Theme.text)
+                + Text(" \(units.pressureUnit)").font(Theme.label(9)).foregroundColor(Theme.faint)
             context.draw(figures, at: CGPoint(x: size.width, y: 22), anchor: .trailing)
 
             let track = CGRect(x: 0, y: size.height - 9, width: size.width, height: 6)

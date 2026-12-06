@@ -31,10 +31,13 @@ final class AppModel: ObservableObject {
     /// Gear changes from paddles, with no clutch: on by default for cars whose own gearbox works that way.
     @Published var paddleShift = false
     @Published var slowMotion = false
+    /// Metric or imperial figures on the instruments, the engine notes and the Listening position. Kept between launches.
+    @Published var units = Units.saved { didSet { if units != oldValue { units.save() } } }
     @Published var mix = MixSettings() { didSet { if mix != oldValue { applyMix() } } }
     @Published private(set) var listener = ListenerPosition.standard(carLength: 4.2)
     /// How far beyond the car the Listening position map shows, metres. Settled when a drag ends.
     @Published private(set) var listenerReach = AppModel.listenerReaches[0]
+    /// Full scale of the speedometer, km/h. Steps up as the car goes faster.
     @Published private(set) var speedScale = AppModel.speedScales[0]
     @Published private(set) var recordingURL: URL?
     @Published private(set) var recordingSince: Date?

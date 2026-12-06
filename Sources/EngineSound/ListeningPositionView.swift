@@ -42,7 +42,8 @@ struct ListeningPositionView: View {
                 TrackSlider(value: Binding(get: { model.listener.z }, set: { model.setListenerHeight($0) }),
                             range: ListenerPosition.heights)
                     .frame(height: 18)
-                Text(String(format: "%.2f m", model.listener.z))
+                Text(model.units == .metric ? String(format: "%.2f m", model.listener.z)
+                                             : String(format: "%.1f ft", model.units.distance(metres: model.listener.z)))
                     .font(Theme.digits(11))
                     .foregroundStyle(Theme.text)
                     .frame(width: 44, alignment: .trailing)
@@ -60,10 +61,16 @@ struct ListeningPositionView: View {
     private var summary: String {
         let p = model.listener
         let hx = info.carLength / 2
-        let along = p.x < -hx ? String(format: "%.1f m behind", -hx - p.x)
-            : p.x > hx ? String(format: "%.1f m ahead", p.x - hx) : "alongside"
-        let across = abs(p.y) < 0.05 ? "on the centre line" : String(format: "%.1f m %@", abs(p.y), p.y > 0 ? "left" : "right")
-        return "\(along) · \(across) · \(String(format: "%.1f m", p.distance(carLength: info.carLength, carWidth: info.carWidth))) from the car"
+        func length(_ metres: Double) -> String { distance(metres, "%.1f") }
+        let along = p.x < -hx ? "\(length(-hx - p.x)) behind"
+            : p.x > hx ? "\(length(p.x - hx)) ahead" : "alongside"
+        let across = abs(p.y) < 0.05 ? "on the centre line" : "\(length(abs(p.y))) \(p.y > 0 ? "left" : "right")"
+        return "\(along) · \(across) · \(length(p.distance(carLength: info.carLength, carWidth: info.carWidth))) from the car"
+    }
+
+    /// A length in the chosen units, with its unit.
+    private func distance(_ metres: Double, _ format: String) -> String {
+        String(format: format, model.units.distance(metres: metres)) + " " + model.units.distanceUnit
     }
 
     /// Points per metre that fit the car and `reach` metres around it in the view.
@@ -93,7 +100,7 @@ struct ListeningPositionView: View {
         for d in [2.0, 5.0, ListenerPosition.farthest] where d <= reach {
             let limit = d == ListenerPosition.farthest
             context.stroke(ring(d), with: .color(Theme.line), style: StrokeStyle(lineWidth: 1, dash: limit ? [3, 3] : []))
-            context.draw(Text(String(format: "%.0f m", d)).font(Theme.label(8)).foregroundColor(Theme.faint),
+            context.draw(Text(distance(d, "%.0f")).font(Theme.label(8)).foregroundColor(Theme.faint),
                          at: CGPoint(x: centre.x, y: centre.y + CGFloat((info.carLength / 2 + d) * scale) - 6), anchor: .center)
         }
 
