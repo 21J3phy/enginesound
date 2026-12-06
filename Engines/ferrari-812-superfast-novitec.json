@@ -1,0 +1,810 @@
+{
+ "name": "Ferrari 812 Superfast (Novitec exhaust)",
+ "summary": "2017 to 2023. F140 GA, 6.5 litre 65 degree V12, 800 CV at 8,500 rpm, front-mid engine, seven-speed dual clutch. Novitec race exhaust: 100-cell sport catalysts, a crossover, straight-through boxes, no flaps.",
+ "layout": "V12, 65 degrees",
+ "notes": [
+  "From Ferrari: bore 94.0 mm, stroke 78.0 mm, 6,496 cc, compression 13.6:1, 65 degree vee, 800 CV (588 kW) at 8,500 rpm,",
+  "718 N m at 7,000 rpm, 8,900 rpm limit, 350 bar direct injection, continuously variable cam timing, dry sump.",
+  "Gear ratios are not published: those here are the 458's seven-speed set shortened by 6 percent, as Ferrari says the 812's",
+  "are against the F12's, on the 458's final drive: 340 km/h at about 8,700 rpm in seventh (Ferrari: over 340).",
+  "The 65 degree vee fires evenly, every 60 degrees: Ferrari offsets the crankpins to make up the 5 degrees.",
+  "Not published, so estimated: rod length, valve sizes, lift and timing, and every pipe and silencer dimension.",
+  "Each bank's six primaries meet in pairs of three, then a catalyst per bank, about 2.6 m of pipe under the car to the",
+  "silencer at the back, with its bypass valves open, and two tips a side at the ends of the diffuser.",
+  "Novitec exhaust: their race system without flap regulation, in stainless steel or Inconel (the sound is the same here).",
+  "From Novitec's listings: 100-cell sport metal catalysts, no flaps. Its internals are not published: the crossover between",
+  "the banks and the straight-through, lightly packed back boxes follow what owners describe and are estimates.",
+  "No open recording of this exact car was checked against."
+ ],
+ "engine": {
+  "cylinders": 12,
+  "bore": 0.094,
+  "stroke": 0.078,
+  "rod": 0.148,
+  "compression": 13.6,
+  "firingDeg": [
+   0.0,
+   480.0,
+   240.0,
+   600.0,
+   120.0,
+   360.0,
+   60.0,
+   540.0,
+   300.0,
+   660.0,
+   180.0,
+   420.0
+  ],
+  "bankDeg": [
+   32.5,
+   32.5,
+   32.5,
+   32.5,
+   32.5,
+   32.5,
+   -32.5,
+   -32.5,
+   -32.5,
+   -32.5,
+   -32.5,
+   -32.5
+  ],
+  "idleRpm": 1000,
+  "redlineRpm": 8900,
+  "inertia": 0.14,
+  "friction": [
+   80000.0,
+   8.5,
+   0.001
+  ],
+  "intakeValve": {
+   "diameter": 0.0375,
+   "lift": 0.012,
+   "open": -2,
+   "close": 90,
+   "count": 2
+  },
+  "exhaustValve": {
+   "diameter": 0.031,
+   "lift": 0.011,
+   "open": 84,
+   "close": 0,
+   "count": 2
+  },
+  "portVolumeIn": 6.495632368785943e-05,
+  "portVolumeEx": 5.413026973988286e-05,
+  "sparkAdvance": 30,
+  "burnDuration": 46,
+  "afr": 12.8,
+  "combustionEfficiency": 0.86,
+  "ccvIdle": 0.04,
+  "ccvLoad": 0.018,
+  "cylinderSpread": 0.025,
+  "wallTemp": 430,
+  "highCam": {
+   "switchRpm": 2500,
+   "intakeLift": 0.012,
+   "intakeOpen": 30,
+   "intakeClose": 70,
+   "exhaustLift": 0.011,
+   "exhaustOpen": 64,
+   "exhaustClose": 28
+  },
+  "overrunPops": 1.3
+ },
+ "nodes": [
+  {
+   "id": "plen_0",
+   "volume": 6e-05,
+   "wallTemp": 325,
+   "wallRate": 3.0
+  },
+  {
+   "id": "plen_1",
+   "volume": 0.0004,
+   "wallTemp": 325,
+   "wallRate": 3.0
+  },
+  {
+   "id": "plen_2",
+   "volume": 6e-05,
+   "wallTemp": 325,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_r_in",
+   "volume": 6e-05,
+   "wallTemp": 312,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_r_out",
+   "volume": 6e-05,
+   "wallTemp": 312,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle_r",
+   "volume": 0.0005,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_l_in",
+   "volume": 6e-05,
+   "wallTemp": 312,
+   "wallRate": 3.0
+  },
+  {
+   "id": "airbox_l_out",
+   "volume": 6e-05,
+   "wallTemp": 312,
+   "wallRate": 3.0
+  },
+  {
+   "id": "pre_throttle_l",
+   "volume": 0.0005,
+   "wallTemp": 315,
+   "wallRate": 3.0
+  },
+  {
+   "id": "x_pipe",
+   "volume": 6e-05,
+   "wallTemp": 700,
+   "wallRate": 3.0
+  },
+  {
+   "id": "merge_r",
+   "volume": 6e-05,
+   "wallTemp": 820,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_r_a",
+   "volume": 6e-05,
+   "wallTemp": 870,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_r_b",
+   "volume": 6e-05,
+   "wallTemp": 870,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_r_in",
+   "volume": 6e-05,
+   "wallTemp": 770,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_r_out",
+   "volume": 6e-05,
+   "wallTemp": 770,
+   "wallRate": 3.0
+  },
+  {
+   "id": "box_in_r",
+   "volume": 6e-05,
+   "wallTemp": 620,
+   "wallRate": 3.0
+  },
+  {
+   "id": "box_out_r",
+   "volume": 6e-05,
+   "wallTemp": 580,
+   "wallRate": 3.0
+  },
+  {
+   "id": "merge_l",
+   "volume": 6e-05,
+   "wallTemp": 820,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_l_a",
+   "volume": 6e-05,
+   "wallTemp": 870,
+   "wallRate": 3.0
+  },
+  {
+   "id": "col_l_b",
+   "volume": 6e-05,
+   "wallTemp": 870,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_l_in",
+   "volume": 6e-05,
+   "wallTemp": 770,
+   "wallRate": 3.0
+  },
+  {
+   "id": "cat_l_out",
+   "volume": 6e-05,
+   "wallTemp": 770,
+   "wallRate": 3.0
+  },
+  {
+   "id": "box_in_l",
+   "volume": 6e-05,
+   "wallTemp": 620,
+   "wallRate": 3.0
+  },
+  {
+   "id": "box_out_l",
+   "volume": 6e-05,
+   "wallTemp": 580,
+   "wallRate": 3.0
+  }
+ ],
+ "outlets": [
+  {
+   "id": "inlet_r",
+   "source": "intake",
+   "position": [
+    2.2,
+    -0.42,
+    0.5
+   ]
+  },
+  {
+   "id": "inlet_l",
+   "source": "intake",
+   "position": [
+    2.2,
+    0.42,
+    0.5
+   ]
+  },
+  {
+   "id": "tail_r0",
+   "source": "exhaust",
+   "position": [
+    -2.33,
+    -0.55,
+    0.42
+   ]
+  },
+  {
+   "id": "tail_r1",
+   "source": "exhaust",
+   "position": [
+    -2.33,
+    -0.7,
+    0.42
+   ]
+  },
+  {
+   "id": "tail_l0",
+   "source": "exhaust",
+   "position": [
+    -2.33,
+    0.55,
+    0.42
+   ]
+  },
+  {
+   "id": "tail_l1",
+   "source": "exhaust",
+   "position": [
+    -2.33,
+    0.7,
+    0.42
+   ]
+  }
+ ],
+ "pipes": [
+  {
+   "from": "plen_1",
+   "to": "plen_0",
+   "kind": "linear",
+   "length": 0.28,
+   "diameter": 0.16,
+   "wallTemp": 325
+  },
+  {
+   "from": "plen_1",
+   "to": "plen_2",
+   "kind": "linear",
+   "length": 0.28,
+   "diameter": 0.16,
+   "wallTemp": 325
+  },
+  {
+   "from": "airbox_r_in",
+   "to": "airbox_r_out",
+   "kind": "linear",
+   "length": 0.32,
+   "diameter": 0.16,
+   "wallTemp": 312
+  },
+  {
+   "from": "airbox_r_in",
+   "to": "inlet_r",
+   "kind": "linear",
+   "length": 0.5,
+   "diameter": 0.09,
+   "wallTemp": 308,
+   "lining": 0.15
+  },
+  {
+   "from": "airbox_r_out",
+   "to": "pre_throttle_r",
+   "kind": "linear",
+   "length": 0.22,
+   "diameter": 0.09,
+   "wallTemp": 315
+  },
+  {
+   "from": "plen_0",
+   "to": "in:0",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_0",
+   "to": "in:1",
+   "kind": "linear",
+   "length": 0.306,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_1",
+   "to": "in:2",
+   "kind": "linear",
+   "length": 0.312,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_1",
+   "to": "in:3",
+   "kind": "linear",
+   "length": 0.318,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_2",
+   "to": "in:4",
+   "kind": "linear",
+   "length": 0.324,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_2",
+   "to": "in:5",
+   "kind": "linear",
+   "length": 0.32999999999999996,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "airbox_l_in",
+   "to": "airbox_l_out",
+   "kind": "linear",
+   "length": 0.32,
+   "diameter": 0.16,
+   "wallTemp": 312
+  },
+  {
+   "from": "airbox_l_in",
+   "to": "inlet_l",
+   "kind": "linear",
+   "length": 0.5,
+   "diameter": 0.09,
+   "wallTemp": 308,
+   "lining": 0.15
+  },
+  {
+   "from": "airbox_l_out",
+   "to": "pre_throttle_l",
+   "kind": "linear",
+   "length": 0.22,
+   "diameter": 0.09,
+   "wallTemp": 315
+  },
+  {
+   "from": "plen_0",
+   "to": "in:6",
+   "kind": "linear",
+   "length": 0.3,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_0",
+   "to": "in:7",
+   "kind": "linear",
+   "length": 0.306,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_1",
+   "to": "in:8",
+   "kind": "linear",
+   "length": 0.312,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_1",
+   "to": "in:9",
+   "kind": "linear",
+   "length": 0.318,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_2",
+   "to": "in:10",
+   "kind": "linear",
+   "length": 0.324,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "plen_2",
+   "to": "in:11",
+   "kind": "linear",
+   "length": 0.32999999999999996,
+   "diameter": 0.05,
+   "wallTemp": 335
+  },
+  {
+   "from": "ex:0",
+   "to": "col_r_a",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:1",
+   "to": "col_r_a",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:2",
+   "to": "col_r_a",
+   "kind": "nonlinear",
+   "length": 0.46,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "col_r_a",
+   "to": "merge_r",
+   "kind": "nonlinear",
+   "length": 0.22,
+   "diameter": 0.058,
+   "wallTemp": 850
+  },
+  {
+   "from": "ex:3",
+   "to": "col_r_b",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:4",
+   "to": "col_r_b",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:5",
+   "to": "col_r_b",
+   "kind": "nonlinear",
+   "length": 0.46,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "col_r_b",
+   "to": "merge_r",
+   "kind": "nonlinear",
+   "length": 0.25,
+   "diameter": 0.058,
+   "wallTemp": 850
+  },
+  {
+   "from": "cat_r_in",
+   "to": "cat_r_out",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.08,
+   "wallTemp": 770,
+   "lining": 0.02
+  },
+  {
+   "from": "merge_r",
+   "to": "cat_r_in",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.076,
+   "wallTemp": 800
+  },
+  {
+   "from": "cat_r_out",
+   "to": "x_pipe",
+   "kind": "nonlinear",
+   "length": 0.9,
+   "diameter": 0.076,
+   "wallTemp": 720,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "x_pipe",
+   "to": "box_in_r",
+   "kind": "nonlinear",
+   "length": 1.55,
+   "diameter": 0.076,
+   "wallTemp": 660
+  },
+  {
+   "from": "box_in_r",
+   "to": "box_out_r",
+   "kind": "nonlinear",
+   "length": 0.38,
+   "diameter": 0.09,
+   "wallTemp": 600,
+   "lining": 0.03
+  },
+  {
+   "from": "box_out_r",
+   "to": "tail_r0",
+   "kind": "nonlinear",
+   "length": 0.16,
+   "diameter": 0.1,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "box_out_r",
+   "to": "tail_r1",
+   "kind": "nonlinear",
+   "length": 0.16,
+   "diameter": 0.1,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "ex:6",
+   "to": "col_l_a",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:7",
+   "to": "col_l_a",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:8",
+   "to": "col_l_a",
+   "kind": "nonlinear",
+   "length": 0.46,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "col_l_a",
+   "to": "merge_l",
+   "kind": "nonlinear",
+   "length": 0.22,
+   "diameter": 0.058,
+   "wallTemp": 850
+  },
+  {
+   "from": "ex:9",
+   "to": "col_l_b",
+   "kind": "nonlinear",
+   "length": 0.4,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:10",
+   "to": "col_l_b",
+   "kind": "nonlinear",
+   "length": 0.43000000000000005,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "ex:11",
+   "to": "col_l_b",
+   "kind": "nonlinear",
+   "length": 0.46,
+   "diameter": 0.042,
+   "wallTemp": 890
+  },
+  {
+   "from": "col_l_b",
+   "to": "merge_l",
+   "kind": "nonlinear",
+   "length": 0.25,
+   "diameter": 0.058,
+   "wallTemp": 850
+  },
+  {
+   "from": "cat_l_in",
+   "to": "cat_l_out",
+   "kind": "nonlinear",
+   "length": 0.1,
+   "diameter": 0.08,
+   "wallTemp": 770,
+   "lining": 0.02
+  },
+  {
+   "from": "merge_l",
+   "to": "cat_l_in",
+   "kind": "nonlinear",
+   "length": 0.14,
+   "diameter": 0.076,
+   "wallTemp": 800
+  },
+  {
+   "from": "cat_l_out",
+   "to": "x_pipe",
+   "kind": "nonlinear",
+   "length": 0.9400000000000001,
+   "diameter": 0.076,
+   "wallTemp": 720,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "x_pipe",
+   "to": "box_in_l",
+   "kind": "nonlinear",
+   "length": 1.55,
+   "diameter": 0.076,
+   "wallTemp": 660
+  },
+  {
+   "from": "box_in_l",
+   "to": "box_out_l",
+   "kind": "nonlinear",
+   "length": 0.38,
+   "diameter": 0.09,
+   "wallTemp": 600,
+   "lining": 0.03
+  },
+  {
+   "from": "box_out_l",
+   "to": "tail_l0",
+   "kind": "nonlinear",
+   "length": 0.16,
+   "diameter": 0.1,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  },
+  {
+   "from": "box_out_l",
+   "to": "tail_l1",
+   "kind": "nonlinear",
+   "length": 0.16,
+   "diameter": 0.1,
+   "wallTemp": 540,
+   "noise": "exhaustRestrictions"
+  }
+ ],
+ "orifices": [
+  {
+   "kind": "throttle",
+   "from": "pre_throttle_r",
+   "to": "plen_1",
+   "area": 0.006082123377349838,
+   "noise": "throttleIntake"
+  },
+  {
+   "kind": "throttle",
+   "from": "pre_throttle_l",
+   "to": "plen_1",
+   "area": 0.006082123377349838,
+   "noise": "throttleIntake"
+  }
+ ],
+ "sourceGainsDb": {
+  "exhaustValves": 0,
+  "exhaustRestrictions": 0,
+  "throttleIntake": 0
+ },
+ "mechanical": {
+  "modesHz": [
+   420.0,
+   640.0,
+   910.0,
+   1250.0,
+   1700.0,
+   2300.0,
+   3000.0,
+   3900.0,
+   5000.0,
+   6400.0
+  ],
+  "modesQ": [
+   14,
+   16,
+   18,
+   20,
+   22,
+   22,
+   20,
+   18,
+   16,
+   14
+  ],
+  "modesGain": [
+   0.6,
+   0.8,
+   1.0,
+   1.0,
+   0.9,
+   0.8,
+   0.7,
+   0.55,
+   0.4,
+   0.3
+  ],
+  "combustionLevel": 0.9,
+  "slapLevel": 0.7,
+  "valveLevel": 0.9,
+  "position": [
+   1.05,
+   0.0,
+   0.6
+  ],
+  "bayLowpassHz": 2600,
+  "fanBlades": 9,
+  "fanRatio": 2.6,
+  "fanLevel": 0.05
+ },
+ "car": {
+  "name": "Ferrari 812 Superfast (Novitec exhaust)",
+  "mass": 1750,
+  "gears": [
+   2.8952,
+   2.0492,
+   1.5321999999999998,
+   1.2126,
+   0.9682,
+   0.7896,
+   0.6486
+  ],
+  "finalDrive": 5.14,
+  "tyreRadius": 0.36,
+  "cda": 0.72,
+  "crr": 0.013,
+  "clutchTorque": 950,
+  "length": 4.657,
+  "width": 1.971,
+  "grip": 1.25,
+  "drivenFraction": 0.53,
+  "wheelInertia": 4.0,
+  "source": "Ferrari press data; gear ratios estimated",
+  "gearbox": "paddle"
+ },
+ "cellScale": 0.9,
+ "outputGainDb": -22
+}

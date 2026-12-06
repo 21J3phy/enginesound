@@ -43,6 +43,8 @@ Each definition is a real car, from published figures where they exist and estim
 | `chevrolet-corvette-z06-c8` | Chevrolet Corvette Z06, C8 (LT6, 5.5 litre flat-plane V8) |
 | `chevrolet-corvette-zr1-c7` | Chevrolet Corvette ZR1, C7 (LT5, 6.2 litre V8 with its Eaton R2650 supercharger) |
 | `ferrari-458-italia` | Ferrari 458 Italia (F136 FB, 4.5 litre flat-plane V8) |
+| `ferrari-812-superfast` | Ferrari 812 Superfast (F140 GA, 6.5 litre 65 degree V12), silencer valves open |
+| `ferrari-812-superfast-novitec` | The same 812 with Novitec's race exhaust: 100-cell sport catalysts, a crossover, straight-through boxes, no flaps |
 | `toyota-supra-2jz-1000hp` | A typical 1,000 hp Supra: built 2JZ-GTE, one 92 mm turbo at 2.7 bar, no blow-off valve (it flutters), screamer pipe |
 
 `pull` is three full-throttle pulls in second gear, each ended by snapping the throttle shut at boost: the test for surge.
