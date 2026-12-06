@@ -13,13 +13,15 @@ struct ContentView: View {
                 EnginePicker(model: model)
                     .frame(width: 264)
                 VStack(spacing: 10) {
-                    Panel(title: "Instruments") {
+                    Panel(title: "Instruments", accessory: {
+                        UnitsSwitch(units: $model.units)
+                    }, content: {
                         if let info = model.selected {
-                            GaugeCluster(info: info, speedScale: model.speedScale, live: model.live)
+                            GaugeCluster(info: info, speedScale: model.speedScale, units: model.units, live: model.live)
                         } else {
                             placeholder
                         }
-                    }
+                    })
                     .frame(minHeight: 300, idealHeight: 330, maxHeight: 360)
                     Panel(title: "Engine", accessory: {
                         HStack(spacing: 8) {
@@ -66,6 +68,34 @@ struct ContentView: View {
             .font(Theme.body())
             .foregroundStyle(Theme.faint)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Metric or imperial, as two segments side by side with the chosen one lit.
+private struct UnitsSwitch: View {
+    @Binding var units: Units
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(Units.allCases, id: \.self) { choice in
+                let on = choice == units
+                Button { units = choice } label: {
+                    Text(choice.title)
+                        .font(Theme.body(10.5).weight(on ? .semibold : .regular))
+                        .foregroundStyle(on ? Theme.background : Theme.dim)
+                        .padding(.horizontal, 8)
+                        .frame(height: 18)
+                        .background(on ? Theme.accent : Color.clear)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .focusable(false)
+            }
+        }
+        .background(Theme.inset, in: RoundedRectangle(cornerRadius: 4))
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.line, lineWidth: 1))
+        .help("Show speed, power, torque, pressure and distances in metric or imperial units")
     }
 }
 

@@ -24,7 +24,7 @@ struct EnginePicker: View {
                 }
                 .frame(maxHeight: .infinity)
                 if let info = model.selected {
-                    EngineNotes(info: info)
+                    EngineNotes(info: info, units: model.units)
                 }
             }
         }
@@ -72,6 +72,7 @@ private struct EngineRow: View {
 /// Figures and notes of the loaded Engine definition, kept small and out of the way.
 private struct EngineNotes: View {
     let info: EngineInfo
+    let units: Units
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -93,7 +94,12 @@ private struct EngineNotes: View {
 
     private var figures: String {
         let litres = Double.pi / 4 * info.bore * info.bore * info.stroke * Double(info.cylinders) * 1000
-        return String(format: "%.0f cc · %.1f × %.1f mm · idle %.0f · redline %.0f",
-                      litres * 1000, info.bore * 1000, info.stroke * 1000, info.idleRpm, info.redlineRpm)
+        let rpm = String(format: "idle %.0f · redline %.0f", info.idleRpm, info.redlineRpm)
+        switch units {
+        case .metric:
+            return String(format: "%.0f cc · %.1f × %.1f mm · ", litres * 1000, info.bore * 1000, info.stroke * 1000) + rpm
+        case .imperial:
+            return String(format: "%.0f ci · %.2f × %.2f in · ", litres * 61.0237441, info.bore / 0.0254, info.stroke / 0.0254) + rpm
+        }
     }
 }
