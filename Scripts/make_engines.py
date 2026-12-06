@@ -630,6 +630,82 @@ def f458():
     save(d, "ferrari-458-italia", -18, 0.8)
 
 
+# ------------------------------------------------------------------ Ferrari 812 Superfast, F140 GA
+def f812(novitec=False):
+    """novitec: the same car with Novitec's race exhaust (the version without flap regulation): their 100-cell sport
+    metal catalysts in place of the factory ones, a crossover between the banks, and straight-through back boxes with the
+    factory flaps deleted, out through the same four tips."""
+    # Ferrari numbering: cylinders 1-6 on the right bank front to back, 7-12 on the left. Firing 1-7-5-11-3-9-6-12-2-8-4-10,
+    # the order of Ferrari's V12s: the banks take turns, each fires every 120 degrees, one firing every 60.
+    name = "Ferrari 812 Superfast" + (" (Novitec exhaust)" if novitec else "")
+    summary = "2017 to 2023. F140 GA, 6.5 litre 65 degree V12, 800 CV at 8,500 rpm, front-mid engine, seven-speed dual clutch." + (
+        " Novitec race exhaust: 100-cell sport catalysts, a crossover, straight-through boxes, no flaps." if novitec else "")
+    d = engine(name, summary, "V12, 65 degrees",
+               ["From Ferrari: bore 94.0 mm, stroke 78.0 mm, 6,496 cc, compression 13.6:1, 65 degree vee, 800 CV (588 kW) at 8,500 rpm,",
+                "718 N m at 7,000 rpm, 8,900 rpm limit, 350 bar direct injection, continuously variable cam timing, dry sump.",
+                "Gear ratios are not published: those here are the 458's seven-speed set shortened by 6 percent, as Ferrari says the 812's",
+                "are against the F12's, on the 458's final drive: 340 km/h at about 8,700 rpm in seventh (Ferrari: over 340).",
+                "The 65 degree vee fires evenly, every 60 degrees: Ferrari offsets the crankpins to make up the 5 degrees.",
+                "Not published, so estimated: rod length, valve sizes, lift and timing, and every pipe and silencer dimension.",
+                "Each bank's six primaries meet in pairs of three, then a catalyst per bank, about 2.6 m of pipe under the car to the",
+                "silencer at the back, with its bypass valves open, and two tips a side at the ends of the diffuser."] + ([
+                "Novitec exhaust: their race system without flap regulation, in stainless steel or Inconel (the sound is the same here).",
+                "From Novitec's listings: 100-cell sport metal catalysts, no flaps. Its internals are not published: the crossover between",
+                "the banks and the straight-through, lightly packed back boxes follow what owners describe and are estimates.",
+                "No open recording of this exact car was checked against."] if novitec else []),
+               12, 0.0940, 0.0780, 0.1480, 13.6, firing_from_order([1, 7, 5, 11, 3, 9, 6, 12, 2, 8, 4, 10]), [32.5] * 6 + [-32.5] * 6, 1000, 8900, 0.14,
+               [80e3, 8.5, 0.0010], (0.0375, 0.0120, -2, 90, 2), (0.0310, 0.0110, 84, 0, 2), spark=30, burn=46, afr=12.8, eff=0.86,
+               ccv=(0.04, 0.018), spread=0.025, wall=430, pops=1.3 if novitec else 0.8,
+               high_cam=dict(switchRpm=2500, intakeLift=0.0120, intakeOpen=30, intakeClose=70, exhaustLift=0.0110, exhaustOpen=64, exhaustClose=28))
+    # intake: an inlet each side of the grille, an airbox per bank, a throttle per bank, one plenum in waves over the vee
+    junction(d, "plen_0", 325); node(d, "plen_1", 0.0004, 325); junction(d, "plen_2", 325)
+    pipe(d, "plen_1", "plen_0", 0.28, 0.160, 325); pipe(d, "plen_1", "plen_2", 0.28, 0.160, 325)
+    for bank, base, side in (("r", 0, -1), ("l", 6, 1)):
+        chamber(d, "airbox_" + bank, 0.32, 0.160, 312); node(d, "pre_throttle_" + bank, 0.0005, 315)
+        outlet(d, "inlet_" + bank, "intake", [2.20, 0.42 * side, 0.50])
+        pipe(d, "airbox_%s_in" % bank, "inlet_" + bank, 0.50, 0.090, 308, lining=0.15)
+        pipe(d, "airbox_%s_out" % bank, "pre_throttle_" + bank, 0.22, 0.090, 315)
+        orifice(d, "throttle", "pre_throttle_" + bank, "plen_1", area(0.088), "throttleIntake")
+        for k in range(6):
+            pipe(d, "plen_%d" % (k // 2), "in:%d" % (base + k), 0.30 + 0.006 * k, 0.050, 335)
+    if novitec:
+        junction(d, "x_pipe", 700)
+    else:
+        for bank in ("r", "l"):
+            junction(d, "silencer_in_" + bank, 640); junction(d, "silencer_out_" + bank, 580)
+        pipe(d, "silencer_in_r", "silencer_in_l", 0.40, 0.055, 620)                   # balance pipe inside the silencer
+    for bank, base, side, extra in (("r", 0, -1, 0.0), ("l", 6, 1, 0.04)):
+        junction(d, "merge_" + bank, 820)
+        for grp, lo in (("a", 0), ("b", 3)):
+            junction(d, "col_%s_%s" % (bank, grp), 870)
+            for k in range(lo, lo + 3):
+                pipe(d, "ex:%d" % (base + k), "col_%s_%s" % (bank, grp), 0.40 + 0.03 * (k % 3), 0.042, 890, "nonlinear")
+            pipe(d, "col_%s_%s" % (bank, grp), "merge_" + bank, 0.22 + (0.03 if grp == "b" else 0.0), 0.058, 850)
+        if novitec:
+            catalyst(d, "cat_" + bank, 0.10, 0.080, 770, lining=0.02)                    # 100 cell: a short, nearly open metal core
+        else:
+            catalyst(d, "cat_" + bank, 0.14, 0.086, 770)
+        pipe(d, "merge_" + bank, "cat_%s_in" % bank, 0.10 + extra, 0.076, 800)
+        if novitec:
+            # the crossover a third of the way back, then the bank's own pipe on to its straight-through box
+            pipe(d, "cat_%s_out" % bank, "x_pipe", 0.90 + extra, 0.076, 720, noise="exhaustRestrictions")
+            junction(d, "box_in_" + bank, 620); junction(d, "box_out_" + bank, 580)
+            pipe(d, "x_pipe", "box_in_" + bank, 1.55, 0.076, 660)
+            pipe(d, "box_in_" + bank, "box_out_" + bank, 0.38, 0.090, 600, lining=0.03)
+            src, tip = "box_out_" + bank, 0.100
+        else:
+            pipe(d, "cat_%s_out" % bank, "silencer_in_" + bank, 2.45 + extra, 0.0700, 700, noise="exhaustRestrictions")
+            pipe(d, "silencer_in_" + bank, "silencer_out_" + bank, 0.36, 0.076, 600, lining=0.10)
+            src, tip = "silencer_out_" + bank, 0.090
+        for i, y in enumerate((0.55, 0.70)):
+            tail(d, src, "tail_%s%d" % (bank, i), [-2.33, y * side, 0.42], 0.16, tip, 540)
+    d["sourceGainsDb"] = dict(exhaustValves=0, exhaustRestrictions=0, throttleIntake=0)
+    mech(d, [1.05, 0.0, 0.60], combustion=0.9, slap=0.7, valve=0.9, bay=2600)
+    car(d, name, 1750, [3.08 * 0.94, 2.18 * 0.94, 1.63 * 0.94, 1.29 * 0.94, 1.03 * 0.94, 0.84 * 0.94, 0.69 * 0.94], 5.14, 0.360, 0.72, 0.013, 950,
+        4.657, 1.971, grip=1.25, driven=0.53, wheel_inertia=4.0, source="Ferrari press data; gear ratios estimated", gearbox="paddle")
+    save(d, "ferrari-812-superfast" + ("-novitec" if novitec else ""), -22 if novitec else -19, 0.9)
+
+
 # ------------------------------------------------------------------ Toyota Supra (A80) with a built 2JZ-GTE and one big turbo
 def supra1000():
     # Cylinders 1 (front) to 6, firing order 1-5-3-6-2-4. The engine, cams and turbo are a typical 1,000 hp build, not one car.
@@ -689,4 +765,4 @@ if __name__ == "__main__":
         if os.path.exists(p):
             os.remove(p)
     vw1300(); sr500(); s2000(); mustang(); svj(); svj("straight"); svj("equal"); wrxsti()
-    lfa(); z06(); zr1(); f458(); supra1000()
+    lfa(); z06(); zr1(); f458(); f812(); f812(True); supra1000()
